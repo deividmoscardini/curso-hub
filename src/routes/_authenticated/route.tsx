@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench } from "lucide-react";
+import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench, BarChart3, Building2, Share2 } from "lucide-react";
 import { useT } from "@/contexts/i18n";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { useRouterState } from "@tanstack/react-router";
@@ -233,6 +233,30 @@ function AuthenticatedLayout() {
                               <Link to="/admin/calendario">
                                 <Wrench />
                                 <span>{t("layout.calendario_admin")}</span>
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                          <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={isActive("/admin/relatorios")}>
+                              <Link to="/admin/relatorios">
+                                <BarChart3 />
+                                <span>{t("layout.relatorios") ?? "Relatórios"}</span>
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                          <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={isActive("/admin/ies")}>
+                              <Link to="/admin/ies">
+                                <Building2 />
+                                <span>{t("layout.ies") ?? "IES oficiais"}</span>
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                          <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={isActive("/admin/exportacoes")}>
+                              <Link to="/admin/exportacoes">
+                                <Share2 />
+                                <span>{t("layout.exportacoes") ?? "Exportações"}</span>
                               </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
