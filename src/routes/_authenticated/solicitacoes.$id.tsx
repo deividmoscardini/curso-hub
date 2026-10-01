@@ -16,6 +16,8 @@ import { useT } from "@/contexts/i18n";
 import { formatarData, formatarDataHora, type Idioma } from "@/lib/formatar-data";
 import { labelTipoSolicitacao } from "@/lib/tipo-solicitacao-labels";
 import { labelColuna } from "@/lib/colunas-calendario";
+import { protocoloDe } from "@/lib/protocolo";
+import { AprovadoresCard } from "@/components/AprovadoresDoTenant";
 
 export const Route = createFileRoute("/_authenticated/solicitacoes/$id")({
   head: () => ({ meta: [{ title: "Solicitação — Calendário +A" }] }),
@@ -156,6 +158,20 @@ function SolicitacaoDetalhePage() {
             <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_CLS[sol.status] ?? ""}`}>
               {STATUS_LABEL_LOCAL[sol.status] ?? sol.status}
             </span>
+            {/* Fase 12.28 — nº de protocolo visível + copiar. Serve pro
+                solicitante citar o pedido quando for cobrar manualmente. */}
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(protocoloDe(sol.id));
+                toast.success(`${t("solicitacao_nova.protocolo") ?? "Protocolo"}: ${protocoloDe(sol.id)}`);
+              }}
+              className="inline-flex items-center gap-1 rounded-md border bg-muted/50 px-2 py-0.5 font-mono text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              title={t("solicitacao_nova.protocolo") ?? "Protocolo"}
+            >
+              {protocoloDe(sol.id)}
+              <Copy className="h-3 w-3" />
+            </button>
           </div>
           <p className="text-sm text-muted-foreground">
             {sol.tenants?.nome} · {t("solicitacao_detalhe.pedido_por", { nome: sol.solicitante?.nome ?? "", data: formatarDataHora(sol.criado_em, idioma) })}
@@ -187,6 +203,12 @@ function SolicitacaoDetalhePage() {
           <CardHeader className="pb-2"><CardTitle className="text-sm">{t("solicitacao_detalhe.motivo_rejeicao")}</CardTitle></CardHeader>
           <CardContent><p className="text-sm">{sol.motivo_rejeicao}</p></CardContent>
         </Card>
+      )}
+
+      {/* Fase 12.25 — enquanto pendente, solicitante vê quem pode aprovar
+          e os e-mails pra cobrar diretamente quando for urgente. */}
+      {(sol.status === "pendente" || sol.status === "em_revisao") && (
+        <AprovadoresCard tenantId={sol.tenant_id} expandido />
       )}
 
       {/* A10 — Totalizador de CH */}
@@ -229,6 +251,39 @@ function SolicitacaoDetalhePage() {
             {analise.duplicatas.map((d, i) => (
               <div key={i} className="text-xs">
                 <div><span className="font-medium">"{d.novo_nome}"</span> — {t("solicitacao_detalhe.duplicatas_linha", { codigo: d.similar_nome, score: Math.round(d.score * 100) })}</div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Fase 7.9 (S10) — Duplicatas em OUTROS tenants. So aparece pra
+          admin global. Cor sky (azul) pra diferenciar de duplicata
+          interna (ambar) — nao bloqueia, sinaliza oportunidade de reuso. */}
+      {analise?.duplicatas_cross_tenant && analise.duplicatas_cross_tenant.length > 0 && (
+        <Card className="border-sky-500/40 bg-sky-500/5">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm text-sky-800 dark:text-sky-300">
+              <Copy className="h-4 w-4" />
+              {t("solicitacao_detalhe.duplicatas_cross_titulo", { n: analise.duplicatas_cross_tenant.length }) ?? `Já existe em outra IES (${analise.duplicatas_cross_tenant.length})`}
+            </CardTitle>
+            <CardDescription>
+              {t("solicitacao_detalhe.duplicatas_cross_desc") ?? "Essas disciplinas têm nome muito parecido com disciplinas que já existem em outra instituição — pode valer reutilizar o material em vez de criar duplicata."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {analise.duplicatas_cross_tenant.map((d, i) => (
+              <div key={i} className="text-xs">
+                <div>
+                  <span className="font-medium">"{d.novo_nome}"</span>
+                  {" — "}
+                  <span className="text-muted-foreground">
+                    {d.tenant_nome}
+                    {d.curso_nome ? ` · ${d.curso_nome}` : ""}
+                    {": "}
+                  </span>
+                  "{d.similar_nome}" ({Math.round(d.score * 100)}%)
+                </div>
               </div>
             ))}
           </CardContent>
@@ -441,6 +496,16 @@ interface AnaliseEstrutural {
   divergencias: Array<{ nome: string; ch_novo: number; ch_existentes: string }>;
   compartilhadas: Array<{ nome: string; cursos: string[] }>; // A6
   ortografia: Array<{ nome: string; problema: string }>;     // A7
+  // Fase 7.9 (S10) — duplicatas em OUTRO tenant. So aparece pra admin
+  // global (RLS cross-tenant). Serve pra sinalizar oportunidade de
+  // reusar o material em vez de criar duplicata entre instituicoes.
+  duplicatas_cross_tenant: Array<{
+    novo_nome: string;
+    similar_nome: string;
+    score: number;
+    tenant_nome: string;
+    curso_nome: string | null;
+  }>;
 }
 
 // A7 — heuristicas simples de ortografia PT-BR pra nomes de disciplinas.
@@ -464,6 +529,7 @@ function analisarOrtografia(nome: string): string | null {
 }
 
 function useAnaliseEstrutural(sol: SolicitacaoDetalhe | null | undefined): AnaliseEstrutural | null {
+  const { perfil } = useTenant();
   const { data: disciplinasExistentes } = useQuery({
     queryKey: ["disciplinas-tenant", sol?.tenant_id],
     queryFn: async () => {
@@ -474,6 +540,27 @@ function useAnaliseEstrutural(sol: SolicitacaoDetalhe | null | undefined): Anali
       return data ?? [];
     },
     enabled: sol?.tipo === "novo_curso" && !!sol?.tenant_id,
+  });
+
+  // Fase 7.9 — Disciplinas em OUTROS tenants. So pra admin global
+  // (RLS cross-tenant). Usamos pra sinalizar oportunidade de reuso
+  // entre instituicoes antes de criar duplicata.
+  const { data: disciplinasCrossTenant } = useQuery({
+    queryKey: ["disciplinas-cross-tenant", sol?.tenant_id],
+    queryFn: async () => {
+      if (!sol?.tenant_id) return [];
+      const { data } = await supabase.from("disciplinas")
+        .select("nome, ch, tenant_id, cursos(nome), tenants(nome)" as never)
+        .neq("tenant_id", sol.tenant_id);
+      return (data ?? []) as unknown as Array<{
+        nome: string;
+        ch: number | null;
+        tenant_id: string;
+        cursos: { nome: string } | null;
+        tenants: { nome: string } | null;
+      }>;
+    },
+    enabled: sol?.tipo === "novo_curso" && !!sol?.tenant_id && !!perfil?.admin_global,
   });
 
   if (!sol || sol.tipo !== "novo_curso") return null;
@@ -552,7 +639,35 @@ function useAnaliseEstrutural(sol: SolicitacaoDetalhe | null | undefined): Anali
     if (problema) ortografia.push({ nome: d.nome, problema });
   }
 
-  return { totalizador, duplicatas, divergencias, compartilhadas, ortografia };
+  // Fase 7.9 (S10) — Duplicatas em OUTROS tenants. Dedup por par
+  // (novo_nome, similar_nome) ficando so com o maior score pra evitar
+  // mostrar o mesmo match em 2 cursos da mesma IES.
+  const duplicatas_cross_tenant: AnaliseEstrutural["duplicatas_cross_tenant"] = [];
+  if (perfil?.admin_global && disciplinasCrossTenant?.length) {
+    const candidatosCross = disciplinasCrossTenant.map((d) => ({
+      item: d, nome: d.nome,
+    }));
+    const vistosPorNovo = new Map<string, number>(); // novo_nome -> idx no array
+    for (const d of disciplinasNovas) {
+      const similares = acharSimilar(d.nome, candidatosCross, 0.5);
+      for (const sim of similares) {
+        const item = sim.item as (typeof disciplinasCrossTenant)[number];
+        const existente = vistosPorNovo.get(d.nome);
+        if (existente != null && duplicatas_cross_tenant[existente].score >= sim.score) continue;
+        const linha = {
+          novo_nome: d.nome,
+          similar_nome: item.nome,
+          score: sim.score,
+          tenant_nome: item.tenants?.nome ?? "—",
+          curso_nome: item.cursos?.nome ?? null,
+        };
+        if (existente != null) duplicatas_cross_tenant[existente] = linha;
+        else { vistosPorNovo.set(d.nome, duplicatas_cross_tenant.length); duplicatas_cross_tenant.push(linha); }
+      }
+    }
+  }
+
+  return { totalizador, duplicatas, divergencias, compartilhadas, ortografia, duplicatas_cross_tenant };
 }
 
 function MotivoModal({ titulo, desc, submitLabel, valorInicial, onClose, onSubmit, pending }: {

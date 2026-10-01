@@ -10,6 +10,7 @@ import { useT } from "@/contexts/i18n";
 import { formatarData, formatarDataHora } from "@/lib/formatar-data";
 import { labelTipoSolicitacao } from "@/lib/tipo-solicitacao-labels";
 import { resumirSolicitacao } from "@/lib/resumir-solicitacao";
+import { protocoloDe } from "@/lib/protocolo";
 
 export const Route = createFileRoute("/_authenticated/admin/solicitacoes")({
   head: () => ({ meta: [{ title: "Solicitações — Admin" }] }),
@@ -177,6 +178,7 @@ function AdminSolicitacoesPage() {
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                 <tr>
+                  <th className="p-2">{t("solicitacoes_lista.coluna_protocolo")}</th>
                   <th className="p-2">{t("solicitacoes_lista.coluna_criada")}</th>
                   <th className="p-2">{t("admin_solicitacoes.coluna_solicitante")}</th>
                   <th className="p-2">{t("admin_solicitacoes.coluna_produto")}</th>
@@ -193,6 +195,7 @@ function AdminSolicitacoesPage() {
                   <tr><td colSpan={9} className="p-6 text-center text-sm text-muted-foreground">{t("admin_solicitacoes.sem_solicitacoes")}</td></tr>
                 ) : filtradas.map((s) => (
                   <tr key={s.id} className="border-t hover:bg-muted/20">
+                    <td className="p-2 font-mono text-xs text-muted-foreground">{protocoloDe(s.id)}</td>
                     <td className="p-2 text-xs">{formatarDataHora(s.criado_em, idioma)}</td>
                     <td className="p-2 text-xs">
                       <div className="font-medium">{s.solicitante?.nome ?? "?"}</div>

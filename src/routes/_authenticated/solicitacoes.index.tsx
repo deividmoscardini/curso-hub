@@ -1,14 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/tenant";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Inbox } from "lucide-react";
 import { useT } from "@/contexts/i18n";
 import { formatarDataHora } from "@/lib/formatar-data";
 import { labelTipoSolicitacao } from "@/lib/tipo-solicitacao-labels";
 import { resumirSolicitacao } from "@/lib/resumir-solicitacao";
+import { protocoloDe } from "@/lib/protocolo";
 
 export const Route = createFileRoute("/_authenticated/solicitacoes/")({
   head: () => ({ meta: [{ title: "Solicitações — Calendário +A" }] }),
@@ -23,14 +26,11 @@ interface SolicitacaoRow {
   ano: number | null;
   status: string;
   criado_em: string;
+  solicitante_id: string;
   payload: unknown;
   solicitante: { nome: string; email: string } | null;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  pendente: "Pendente", em_revisao: "Em revisão", aprovada: "Aprovada",
-  aplicada: "Aplicada", rejeitada: "Rejeitada", devolvida: "Devolvida",
-};
 const STATUS_CLS: Record<string, string> = {
   pendente: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   em_revisao: "bg-sky-500/10 text-sky-700 dark:text-sky-400",
@@ -40,9 +40,26 @@ const STATUS_CLS: Record<string, string> = {
   devolvida: "bg-slate-500/10 text-slate-700 dark:text-slate-400",
 };
 
+// Fase 12.26 — agrupamento de status em 3 baldes que fazem sentido pro solicitante.
+type AbaStatus = "todos" | "abertos" | "aprovados" | "reprovados";
+const STATUS_POR_ABA: Record<Exclude<AbaStatus, "todos">, string[]> = {
+  abertos: ["pendente", "em_revisao", "devolvida"],
+  aprovados: ["aprovada", "aplicada"],
+  reprovados: ["rejeitada"],
+};
+
 function SolicitacoesListaPage() {
-  const { tenantId } = useTenant();
+  const { tenantId, perfil, papel } = useTenant();
   const { t, idioma } = useT();
+  const [aba, setAba] = useState<AbaStatus>("todos");
+  // Fase 12.26 — Deivid (18/09): "painel para o usuário consultar os
+  // próprios pedidos". Default = meus; admin/owner/aprovador podem
+  // alternar pra ver todos do tenant.
+  const [escopo, setEscopo] = useState<"meus" | "tenant">("meus");
+
+  const podeVerTodos = perfil?.admin_global ||
+    papel === "owner" || papel === "aprovador" || papel === "editor";
+
   const STATUS_LABEL_LOCAL: Record<string, string> = {
     pendente: t("solicitacao_detalhe.status_pendente"),
     em_revisao: t("solicitacao_detalhe.status_pendente"),
@@ -52,20 +69,41 @@ function SolicitacoesListaPage() {
     devolvida: t("solicitacao_detalhe.status_devolvida"),
   };
 
+  const efetivoEscopo: "meus" | "tenant" = podeVerTodos ? escopo : "meus";
+
   const { data: solicitacoes } = useQuery({
-    queryKey: ["solicitacoes-lista", tenantId],
+    queryKey: ["solicitacoes-lista", tenantId, perfil?.id, efetivoEscopo],
     queryFn: async () => {
       let q = supabase
         .from("solicitacoes")
-        .select(`id, tenant_id, tipo, aba, ano, status, criado_em, payload, solicitante:solicitante_id(nome, email)`)
+        .select(`id, tenant_id, tipo, aba, ano, status, criado_em, solicitante_id, payload, solicitante:solicitante_id(nome, email)`)
         .order("criado_em", { ascending: false })
-        .limit(200);
+        .limit(400);
       if (tenantId) q = q.eq("tenant_id", tenantId);
+      if (efetivoEscopo === "meus" && perfil?.id) q = q.eq("solicitante_id", perfil.id);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as unknown as SolicitacaoRow[];
     },
+    enabled: !!perfil?.id,
   });
+
+  // Fase 12.26 — contadores por aba (sempre mostra todos os baldes).
+  const contadores = useMemo(() => {
+    const base = solicitacoes ?? [];
+    return {
+      todos: base.length,
+      abertos: base.filter((s) => STATUS_POR_ABA.abertos.includes(s.status)).length,
+      aprovados: base.filter((s) => STATUS_POR_ABA.aprovados.includes(s.status)).length,
+      reprovados: base.filter((s) => STATUS_POR_ABA.reprovados.includes(s.status)).length,
+    };
+  }, [solicitacoes]);
+
+  const filtradas = useMemo(() => {
+    const base = solicitacoes ?? [];
+    if (aba === "todos") return base;
+    return base.filter((s) => STATUS_POR_ABA[aba].includes(s.status));
+  }, [solicitacoes, aba]);
 
   return (
     <div className="space-y-4">
@@ -81,7 +119,45 @@ function SolicitacoesListaPage() {
         </Button>
       </div>
 
-      {(solicitacoes?.length ?? 0) === 0 ? (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs value={aba} onValueChange={(v) => setAba(v as AbaStatus)}>
+          <TabsList>
+            <TabsTrigger value="todos">
+              {t("solicitacoes_lista.aba_todos")} ({contadores.todos})
+            </TabsTrigger>
+            <TabsTrigger value="abertos">
+              {t("solicitacoes_lista.aba_abertos")} ({contadores.abertos})
+            </TabsTrigger>
+            <TabsTrigger value="aprovados">
+              {t("solicitacoes_lista.aba_aprovados")} ({contadores.aprovados})
+            </TabsTrigger>
+            <TabsTrigger value="reprovados">
+              {t("solicitacoes_lista.aba_reprovados")} ({contadores.reprovados})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {podeVerTodos && (
+          <div className="inline-flex overflow-hidden rounded-md border text-xs">
+            <button
+              type="button"
+              onClick={() => setEscopo("meus")}
+              className={`px-3 py-1.5 ${escopo === "meus" ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
+            >
+              {t("solicitacoes_lista.escopo_meus")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEscopo("tenant")}
+              className={`border-l px-3 py-1.5 ${escopo === "tenant" ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
+            >
+              {t("solicitacoes_lista.escopo_tenant")}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {filtradas.length === 0 ? (
         <Card><CardContent className="pt-6 text-center text-sm text-muted-foreground">
           <Inbox className="mx-auto mb-2 h-8 w-8 opacity-50" />
           {t("solicitacoes_lista.sem_solicitacoes")}
@@ -93,6 +169,7 @@ function SolicitacoesListaPage() {
               <table className="w-full text-sm">
                 <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                   <tr>
+                    <th className="p-2">{t("solicitacoes_lista.coluna_protocolo")}</th>
                     <th className="p-2">{t("solicitacoes_lista.coluna_criada")}</th>
                     <th className="p-2">{t("admin_solicitacoes.coluna_solicitante")}</th>
                     <th className="p-2">{t("solicitacoes_lista.coluna_tipo")}</th>
@@ -103,8 +180,9 @@ function SolicitacoesListaPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {solicitacoes?.map((s) => (
+                  {filtradas.map((s) => (
                     <tr key={s.id} className="border-t hover:bg-muted/20">
+                      <td className="p-2 font-mono text-xs text-muted-foreground">{protocoloDe(s.id)}</td>
                       <td className="p-2 text-xs">{formatarDataHora(s.criado_em, idioma)}</td>
                       <td className="p-2 text-xs">{s.solicitante?.nome ?? "—"}</td>
                       <td className="p-2 text-xs">{labelTipoSolicitacao(s.tipo, idioma)}</td>

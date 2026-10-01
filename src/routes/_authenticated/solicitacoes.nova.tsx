@@ -19,6 +19,9 @@ import { normalizar } from "@/lib/similaridade";
 import { SeletorCodigoTurma, CAMPO, livesDaLinha, type LinhaSelecionada } from "@/components/SeletorCodigoTurma";
 import { useT } from "@/contexts/i18n";
 import { formatarData } from "@/lib/formatar-data";
+import { protocoloDe } from "@/lib/protocolo";
+import { AprovadoresCard } from "@/components/AprovadoresDoTenant";
+import { AvisoAntecedencia } from "@/components/AvisoAntecedencia";
 
 export const Route = createFileRoute("/_authenticated/solicitacoes/nova")({
   head: () => ({ meta: [{ title: "Nova solicitação" }] }),
@@ -62,6 +65,7 @@ function NovaSolicitacaoPage() {
       </div>
 
       {!tipo && <SelectorTipo onEscolher={setTipo} />}
+      {tipo && <AprovadoresCard tenantId={tenantId} />}
       {tipo === "novo_curso" && <FormNovoCurso tenantId={tenantId} onDone={(id) => navigate({ to: "/solicitacoes/$id", params: { id } })} />}
       {tipo === "reordenar_carrossel" && <FormReordenar tenantId={tenantId} onDone={(id) => navigate({ to: "/solicitacoes/$id", params: { id } })} />}
       {tipo === "alterar_data_live" && <FormAlterarDataLive tenantId={tenantId} onDone={(id) => navigate({ to: "/solicitacoes/$id", params: { id } })} />}
@@ -153,7 +157,11 @@ function useSubmit(
   return useMutation({
     mutationFn: criarSolicitacao,
     onSuccess: (id) => {
-      toast.success(t("solicitacao_nova.solicitacao_criada"), { description: t("solicitacao_nova.solicitacao_criada_desc") });
+      // Fase 12.28 — toast com o nº de protocolo visível. Serve como
+      // "confirmação de abertura" até o email real da Fase 13 subir.
+      toast.success(t("solicitacao_nova.solicitacao_criada"), {
+        description: `${t("solicitacao_nova.protocolo") ?? "Protocolo"}: ${protocoloDe(id)}`,
+      });
       qc.invalidateQueries();
       onDone(id);
     },
@@ -753,6 +761,7 @@ function FormAlterarDataLive({ tenantId, onDone }: { tenantId: string; onDone: (
             <Input type="date" value={novaData} onChange={(e) => setNovaData(e.target.value)} />
           </Campo>
         </div>
+        <AvisoAntecedencia data={novaData} />
         {inicio && fim && (
           <div className="text-xs text-muted-foreground">{t("solicitacao_nova.periodo_disciplina", { inicio: formatarData(inicio, idioma), fim: formatarData(fim, idioma) })}</div>
         )}
@@ -948,6 +957,7 @@ function FormAlterarDataTermino({ tenantId, onDone }: { tenantId: string; onDone
             <Input type="date" value={novaData} onChange={(e) => setNovaData(e.target.value)} />
           </Campo>
         </div>
+        <AvisoAntecedencia data={novaData} />
         <Campo label={t("comum.motivo_obrigatorio")}>
           <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} />
         </Campo>
@@ -993,6 +1003,7 @@ function FormAlterarDataCorrecao({ tenantId, onDone }: { tenantId: string; onDon
             <Input type="date" value={novaData} onChange={(e) => setNovaData(e.target.value)} />
           </Campo>
         </div>
+        <AvisoAntecedencia data={novaData} />
         <Campo label={t("comum.motivo_obrigatorio")}>
           <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} />
         </Campo>
@@ -1045,6 +1056,7 @@ function FormAlterarDataInicio({ tenantId, onDone }: { tenantId: string; onDone:
             <Input type="date" value={novaData} onChange={(e) => setNovaData(e.target.value)} />
           </Campo>
         </div>
+        <AvisoAntecedencia data={novaData} />
         <div className="flex items-start gap-2 rounded-md border p-3">
           <Checkbox id="propagar" checked={propagar} onCheckedChange={(v) => setPropagar(!!v)} />
           <label htmlFor="propagar" className="text-sm">
