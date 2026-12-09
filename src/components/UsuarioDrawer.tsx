@@ -44,24 +44,22 @@ export function UsuarioDrawer({ perfilId, onClose }: { perfilId: string; onClose
   const { data: papel } = useQuery({
     queryKey: ["drawer-usuario-papel", perfilId],
     queryFn: async () => {
-      const { data: t } = await supabase.from("tenants" as never).select("id").limit(1).single();
-      const tenant = t as unknown as { id: string } | null;
-      if (!tenant) return null;
-      const { data } = await supabase.from("membros" as never).select("papel").eq("tenant_id", tenant.id).eq("perfil_id", perfilId).maybeSingle();
-      const membro = data as unknown as { papel: PapelTenant } | null;
-      return membro?.papel ?? null;
+      const { data: t } = await supabase.from("tenants").select("id").limit(1).single();
+      if (!t) return null;
+      const { data } = await supabase.from("membros").select("papel").eq("tenant_id", t.id).eq("perfil_id", perfilId).maybeSingle();
+      return (data?.papel ?? null) as PapelTenant | null;
     },
   });
 
   const { data: logs } = useQuery({
     queryKey: ["drawer-usuario-logs", perfilId],
     queryFn: async () => {
-      const { data } = await supabase.from("log_auditoria" as never)
+      const { data } = await supabase.from("log_auditoria")
         .select("id, acao, motivo, criado_em")
         .eq("entidade_id", perfilId)
         .order("criado_em", { ascending: false })
         .limit(10);
-      return (data ?? []) as unknown as LogRow[];
+      return (data ?? []) as LogRow[];
     },
   });
 

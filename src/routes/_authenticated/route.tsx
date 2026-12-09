@@ -18,8 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench, BarChart3, Building2, Share2, Bell } from "lucide-react";
-import { textoBadgeNovidades } from "@/lib/atualizacoes";
+import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench, BarChart3, Building2, Share2 } from "lucide-react";
 import { useT } from "@/contexts/i18n";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { useRouterState } from "@tanstack/react-router";
@@ -50,7 +49,7 @@ function AuthenticatedLayout() {
     queryKey: ["perfil", user.id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("perfis" as never)
+        .from("perfis")
         .select("id, nome, email, admin_global, status, motivo_rejeicao")
         .eq("id", user.id)
         .maybeSingle();
@@ -65,17 +64,16 @@ function AuthenticatedLayout() {
       // admin_global vê todos os tenants; membro comum vê os seus
       if (perfil?.admin_global) {
         const { data, error } = await supabase
-          .from("tenants" as never)
+          .from("tenants")
           .select("id, slug, nome, brand_slug")
           .order("nome");
         if (error) throw error;
-        const tenants = (data ?? []) as unknown as Array<{ id: string; slug: string; nome: string; brand_slug: string }>;
-        return tenants.map((tenant) => ({
-          tenant_id: tenant.id, papel: "owner" as PapelTenant, tenants: tenant,
+        return (data ?? []).map((t) => ({
+          tenant_id: t.id, papel: "owner" as PapelTenant, tenants: t,
         }));
       }
       const { data, error } = await supabase
-        .from("membros" as never)
+        .from("membros")
         .select("tenant_id, papel, tenants(id, slug, nome, brand_slug)")
         .eq("perfil_id", user.id);
       if (error) throw error;
@@ -173,18 +171,6 @@ function AuthenticatedLayout() {
                         <Link to="/calendario">
                           <CalendarDays />
                           <span>{t("layout.visao_calendario")}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton asChild isActive={isActive("/atualizacoes")}>
-                        <Link to="/atualizacoes">
-                          <Bell />
-                          <span>{t("layout.atualizacoes")}</span>
-                          <NovidadesAtualizacoesBadge
-                            userId={user.id}
-                            enabled={!!perfil && (perfil.admin_global || perfil.status === "aprovado") && pathname !== "/atualizacoes"}
-                          />
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -328,25 +314,6 @@ function AuthenticatedLayout() {
   );
 }
 
-// Contador de itens criados depois da última visita ao feed. A leitura não
-// marca a visita; isso só acontece ao abrir a própria tela de Atualizações.
-function NovidadesAtualizacoesBadge({ userId, enabled }: { userId: string; enabled: boolean }) {
-  const { data } = useQuery({
-    queryKey: ["novidades-atualizacoes", userId],
-    enabled,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("contar_novidades_atualizacoes" as never);
-      if (error) throw error;
-      return Number(data ?? 0);
-    },
-    refetchOnMount: "always",
-    refetchOnWindowFocus: false,
-  });
-  const texto = textoBadgeNovidades(data ?? 0);
-  if (!texto) return null;
-  return <Badge variant="destructive" className="ml-auto animate-pulse text-[10px]">{texto}</Badge>;
-}
-
 // Fase 6.M6 — Badge numerico ao lado do link "Usuarios" quando ha
 // pendentes de aprovacao. Substitui o banner "N aguardando aprovacao"
 // que ficava no topo da /admin/usuarios.
@@ -354,7 +321,7 @@ function PendentesBadge() {
   const { data } = useQuery({
     queryKey: ["pendentes-count"],
     queryFn: async () => {
-      const { count } = await supabase.from("perfis" as never)
+      const { count } = await supabase.from("perfis")
         .select("id", { count: "exact", head: true })
         .eq("status", "pendente");
       return count ?? 0;

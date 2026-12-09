@@ -73,7 +73,7 @@ function AdminSolicitacoesPage() {
     queryKey: ["admin-solicitacoes"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("solicitacoes" as never)
+        .from("solicitacoes")
         .select(`
           id, tenant_id, solicitante_id, tipo, aba, ano, status,
           criado_em, aprovado_em, aplicado_em, payload,

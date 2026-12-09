@@ -19,19 +19,19 @@ async function buscarAprovadores(tenantId: string | null): Promise<AprovadorRow[
   if (!tenantId) return [];
   // Admins globais (podem aprovar qualquer tenant).
   const { data: admins } = await supabase
-    .from("perfis" as never)
+    .from("perfis")
     .select("id, nome, email")
     .eq("admin_global", true)
     .eq("status", "aprovado");
   // Membros do tenant com papel que pode aprovar.
   const { data: membros } = await supabase
-    .from("membros" as never)
+    .from("membros")
     .select("perfil_id, papel, perfis!inner(id, nome, email, status)")
     .eq("tenant_id", tenantId)
     .in("papel", ["owner", "aprovador"]);
 
   const map = new Map<string, AprovadorRow>();
-  for (const a of (admins ?? []) as unknown as Array<{ id: string; nome: string; email: string }>) {
+  for (const a of admins ?? []) {
     if (!a.id) continue;
     map.set(a.id, { perfil_id: a.id, nome: a.nome ?? "", email: a.email ?? "", origem: "admin_global" });
   }

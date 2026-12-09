@@ -100,8 +100,8 @@ export function CalendarioEditModal({ linha, onClose, onSaved }: Props) {
     const comentarios = [...comentariosAtuais, ...eventos];
 
     const { error } = await supabase
-      .from("calendario_linhas" as never)
-      .update({ dados: novosDados, comentarios } as never)
+      .from("calendario_linhas")
+      .update({ dados: novosDados, comentarios })
       .eq("id", linha.id);
     if (error) { setPending(false); toast.error(t("solicitacao_nova.falha_criar"), { description: error.message }); return; }
 
@@ -122,16 +122,12 @@ export function CalendarioEditModal({ linha, onClose, onSaved }: Props) {
       // Busca outras linhas do MESMO tenant cujo dados contenha o codigo
       // antigo em qualquer variante de chave (com/sem trailing space).
       const { data: outras } = await supabase
-        .from("calendario_linhas" as never)
+        .from("calendario_linhas")
         .select("id, dados, comentarios")
         .eq("tenant_id", linha.tenant_id)
         .neq("id", linha.id)
         .or(`dados->>CÓDIGO DA TURMA .eq.${codigoAntigo},dados->>CÓDIGO DA TURMA.eq.${codigoAntigo}`);
-      for (const outra of (outras ?? []) as unknown as Array<{
-        id: string;
-        dados: Record<string, unknown>;
-        comentarios: Array<Record<string, unknown>>;
-      }>) {
+      for (const outra of outras ?? []) {
         const dadosOutra = { ...(outra.dados as Record<string, unknown>) };
         let atualizou = false;
         for (const chaveCod of ["CÓDIGO DA TURMA ", "CÓDIGO DA TURMA"]) {
@@ -150,8 +146,8 @@ export function CalendarioEditModal({ linha, onClose, onSaved }: Props) {
           valor_anterior: codigoAntigo,
           valor_novo: codigoNovo,
         }];
-        await supabase.from("calendario_linhas" as never)
-          .update({ dados: dadosOutra, comentarios: eventosOutra } as never)
+        await supabase.from("calendario_linhas")
+          .update({ dados: dadosOutra, comentarios: eventosOutra })
           .eq("id", outra.id);
         linhasPropagadas++;
       }
@@ -160,11 +156,11 @@ export function CalendarioEditModal({ linha, onClose, onSaved }: Props) {
       toast.success(`Código da turma propagado em ${linhasPropagadas} outra(s) linha(s).`);
     }
 
-    await supabase.from("log_auditoria" as never).insert({
+    await supabase.from("log_auditoria").insert({
       tenant_id: linha.tenant_id, ator_id: uid,
       acao: "calendario.admin_edit", entidade: "calendario_linhas", entidade_id: linha.id,
       antes: linha.dados, depois: novosDados, motivo: motivo.trim(),
-    } as never);
+    });
 
     setPending(false);
     toast.success(t("admin_calendario.linha_atualizada", { n: alterados.length, s: alterados.length > 1 ? "s" : "" }));
@@ -179,12 +175,12 @@ export function CalendarioEditModal({ linha, onClose, onSaved }: Props) {
     const uid = user.user?.id;
     if (!uid) { setPending(false); return; }
 
-    await supabase.from("log_auditoria" as never).insert({
+    await supabase.from("log_auditoria").insert({
       tenant_id: linha.tenant_id, ator_id: uid,
       acao: "calendario.admin_delete", entidade: "calendario_linhas", entidade_id: linha.id,
       antes: linha.dados, depois: null, motivo: motivo.trim(),
-    } as never);
-    const { error } = await supabase.from("calendario_linhas" as never).delete().eq("id", linha.id);
+    });
+    const { error } = await supabase.from("calendario_linhas").delete().eq("id", linha.id);
     setPending(false);
     if (error) { toast.error(t("solicitacao_nova.falha_criar"), { description: error.message }); return; }
     toast.success(t("admin_calendario.linha_excluida"));

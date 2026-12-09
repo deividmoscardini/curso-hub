@@ -94,7 +94,7 @@ export function SeletorCodigoTurma({
       // Traz todas as linhas da aba (base típica: ~1.5k por aba, cabe).
       // Filtro por texto acontece client-side sobre código/disciplina/curso.
       const { data } = await supabase
-        .from("calendario_linhas" as never)
+        .from("calendario_linhas")
         .select("id, chave_natural, ano, ordem, dados")
         .eq("tenant_id", tenantId)
         .eq("aba", aba)
@@ -102,7 +102,7 @@ export function SeletorCodigoTurma({
         .limit(2000);
       if (cancelado) return;
 
-      const filtradas = ((data ?? []) as unknown as LinhaSelecionada[]).filter((linha) => {
+      const filtradas = ((data ?? []) as LinhaSelecionada[]).filter((linha) => {
         const { codigo, disciplina, curso, fim } = dadosDeLinha(linha);
         if (soAtivas && !ehAtiva(fim, hojeISO)) return false;
         const blob = normalizar(`${codigo} ${disciplina} ${curso}`);

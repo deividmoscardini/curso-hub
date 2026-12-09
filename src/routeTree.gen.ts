@@ -18,7 +18,6 @@ import { Route as AuthenticatedAdminExportacoesRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminIesRouteImport } from './routes/_authenticated/admin.ies'
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin.relatorios'
 import { Route as AuthenticatedAdminSolicitacoesRouteImport } from './routes/_authenticated/admin.solicitacoes'
-import { Route as AuthenticatedAtualizacoesIndexRouteImport } from './routes/_authenticated/atualizacoes.index'
 import { Route as AuthenticatedCalendarioIndexRouteImport } from './routes/_authenticated/calendario.index'
 import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
 import { Route as AuthenticatedSolicitacoesIndexRouteImport } from './routes/_authenticated/solicitacoes.index'
@@ -74,12 +73,6 @@ const AuthenticatedAdminSolicitacoesRoute =
   AuthenticatedAdminSolicitacoesRouteImport.update({
     id: '/admin/solicitacoes',
     path: '/admin/solicitacoes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAtualizacoesIndexRoute =
-  AuthenticatedAtualizacoesIndexRouteImport.update({
-    id: '/atualizacoes/',
-    path: '/atualizacoes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedCalendarioIndexRoute =
@@ -142,7 +135,6 @@ export interface FileRoutesByFullPath {
   '/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/solicitacoes/$id': typeof AuthenticatedSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AuthenticatedSolicitacoesNovaRoute
-  '/atualizacoes/': typeof AuthenticatedAtualizacoesIndexRoute
   '/calendario/': typeof AuthenticatedCalendarioIndexRoute
   '/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/solicitacoes/': typeof AuthenticatedSolicitacoesIndexRoute
@@ -161,7 +153,6 @@ export interface FileRoutesByTo {
   '/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/solicitacoes/$id': typeof AuthenticatedSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AuthenticatedSolicitacoesNovaRoute
-  '/atualizacoes': typeof AuthenticatedAtualizacoesIndexRoute
   '/calendario': typeof AuthenticatedCalendarioIndexRoute
   '/produtos': typeof AuthenticatedProdutosIndexRoute
   '/solicitacoes': typeof AuthenticatedSolicitacoesIndexRoute
@@ -182,7 +173,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/_authenticated/solicitacoes/$id': typeof AuthenticatedSolicitacoesIdRoute
   '/_authenticated/solicitacoes/nova': typeof AuthenticatedSolicitacoesNovaRoute
-  '/_authenticated/atualizacoes/': typeof AuthenticatedAtualizacoesIndexRoute
   '/_authenticated/calendario/': typeof AuthenticatedCalendarioIndexRoute
   '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/_authenticated/solicitacoes/': typeof AuthenticatedSolicitacoesIndexRoute
@@ -203,7 +193,6 @@ export interface FileRouteTypes {
     | '/admin/solicitacoes'
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
-    | '/atualizacoes/'
     | '/calendario/'
     | '/produtos/'
     | '/solicitacoes/'
@@ -222,7 +211,6 @@ export interface FileRouteTypes {
     | '/admin/solicitacoes'
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
-    | '/atualizacoes'
     | '/calendario'
     | '/produtos'
     | '/solicitacoes'
@@ -242,7 +230,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/solicitacoes'
     | '/_authenticated/solicitacoes/$id'
     | '/_authenticated/solicitacoes/nova'
-    | '/_authenticated/atualizacoes/'
     | '/_authenticated/calendario/'
     | '/_authenticated/produtos/'
     | '/_authenticated/solicitacoes/'
@@ -322,13 +309,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSolicitacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/atualizacoes/': {
-      id: '/_authenticated/atualizacoes/'
-      path: '/atualizacoes'
-      fullPath: '/atualizacoes/'
-      preLoaderRoute: typeof AuthenticatedAtualizacoesIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/calendario/': {
       id: '/_authenticated/calendario/'
       path: '/calendario'
@@ -397,7 +377,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminSolicitacoesRoute: typeof AuthenticatedAdminSolicitacoesRoute
   AuthenticatedSolicitacoesIdRoute: typeof AuthenticatedSolicitacoesIdRoute
   AuthenticatedSolicitacoesNovaRoute: typeof AuthenticatedSolicitacoesNovaRoute
-  AuthenticatedAtualizacoesIndexRoute: typeof AuthenticatedAtualizacoesIndexRoute
   AuthenticatedCalendarioIndexRoute: typeof AuthenticatedCalendarioIndexRoute
   AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
   AuthenticatedSolicitacoesIndexRoute: typeof AuthenticatedSolicitacoesIndexRoute
@@ -415,7 +394,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminSolicitacoesRoute: AuthenticatedAdminSolicitacoesRoute,
   AuthenticatedSolicitacoesIdRoute: AuthenticatedSolicitacoesIdRoute,
   AuthenticatedSolicitacoesNovaRoute: AuthenticatedSolicitacoesNovaRoute,
-  AuthenticatedAtualizacoesIndexRoute: AuthenticatedAtualizacoesIndexRoute,
   AuthenticatedCalendarioIndexRoute: AuthenticatedCalendarioIndexRoute,
   AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
   AuthenticatedSolicitacoesIndexRoute: AuthenticatedSolicitacoesIndexRoute,

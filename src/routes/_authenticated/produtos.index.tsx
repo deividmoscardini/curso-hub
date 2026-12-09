@@ -35,13 +35,13 @@ interface ContagemTenant {
 async function contagens(tenantIds: string[]): Promise<ContagemTenant[]> {
   if (tenantIds.length === 0) return [];
   const [{ data: cursos }, { data: discs }, { data: linhas }] = await Promise.all([
-    supabase.from("cursos" as never).select("tenant_id").in("tenant_id", tenantIds),
-    supabase.from("disciplinas" as never).select("tenant_id").in("tenant_id", tenantIds),
-    supabase.from("calendario_linhas" as never).select("tenant_id").in("tenant_id", tenantIds),
+    supabase.from("cursos").select("tenant_id").in("tenant_id", tenantIds),
+    supabase.from("disciplinas").select("tenant_id").in("tenant_id", tenantIds),
+    supabase.from("calendario_linhas").select("tenant_id").in("tenant_id", tenantIds),
   ]);
-  const conta = (arr: unknown) => {
+  const conta = (arr: { tenant_id: string }[] | null | undefined) => {
     const m = new Map<string, number>();
-    for (const r of (arr ?? []) as { tenant_id: string }[]) m.set(r.tenant_id, (m.get(r.tenant_id) ?? 0) + 1);
+    for (const r of arr ?? []) m.set(r.tenant_id, (m.get(r.tenant_id) ?? 0) + 1);
     return m;
   };
   const c = conta(cursos), d = conta(discs), l = conta(linhas);
@@ -62,11 +62,11 @@ function ProdutosPage() {
     queryKey: ["tenants-admin"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("tenants" as never)
+        .from("tenants")
         .select("id, slug, nome, brand_slug, descricao")
         .order("nome");
       if (error) throw error;
-      return (data ?? []) as unknown as Tenant[];
+      return (data ?? []) as Tenant[];
     },
   });
 

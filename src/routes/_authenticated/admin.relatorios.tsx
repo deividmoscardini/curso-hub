@@ -150,7 +150,7 @@ function AdminRelatoriosPage() {
     queryKey: ["admin-relatorios", inicioIso, fimIso],
     queryFn: async () => {
       let q = supabase
-        .from("solicitacoes" as never)
+        .from("solicitacoes")
         .select(`id, tenant_id, solicitante_id, tipo, status, criado_em, aprovado_em, payload, tenants(nome), solicitante:solicitante_id(nome, email)`)
         .order("criado_em", { ascending: true })
         .limit(5000);

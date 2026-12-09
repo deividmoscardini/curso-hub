@@ -108,7 +108,7 @@ function CalendarioPage() {
     queryFn: async () => {
       if (!tenantId) return [];
       const { data, error } = await supabase
-        .from("calendario_linhas" as never)
+        .from("calendario_linhas")
         .select("id, aba, ano, ordem, chave_natural, dados, conflitos, comentarios, curso_id")
         .eq("tenant_id", tenantId)
         .eq("aba", aba)
@@ -121,7 +121,7 @@ function CalendarioPage() {
         .order("ordem", { ascending: true })
         .limit(2000);
       if (error) throw error;
-      return (data ?? []) as unknown as Linha[];
+      return (data ?? []) as Linha[];
     },
     enabled: !!tenantId,
   });
@@ -134,7 +134,7 @@ function CalendarioPage() {
       const results = await Promise.all(
         abas.map(async (a) => {
           const { count } = await supabase
-            .from("calendario_linhas" as never)
+            .from("calendario_linhas")
             .select("id", { count: "exact", head: true })
             .eq("tenant_id", tenantId)
             .eq("aba", a);
