@@ -92,10 +92,7 @@ export function formatarDataAbreviada(
   return `${String(partes.dia).padStart(2, "0")}/${MESES[idioma][partes.mes - 1] ?? String(partes.mes).padStart(2, "0")}/${partes.ano}`;
 }
 
-export function formatarValorDetalhe(
-  valor: unknown,
-  idioma: IdiomaAtualizacoes = "pt",
-): string {
+export function formatarValorDetalhe(valor: unknown, idioma: IdiomaAtualizacoes = "pt"): string {
   if (valor == null || valor === "") return "—";
   if (typeof valor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valor)) {
     return formatarDataAbreviada(valor, idioma);
@@ -153,10 +150,18 @@ export function filtrarAtualizacoes(
       if (diferenca == null || diferenca < 0 || diferenca >= limite) return false;
     }
 
-    if (curso && !`${normalizar(linha.curso_sigla)} ${normalizar(linha.curso_nome)}`.includes(curso)) {
+    if (
+      curso &&
+      !`${normalizar(linha.curso_sigla)} ${normalizar(linha.curso_nome)}`.includes(curso)
+    ) {
       return false;
     }
-    if (busca && !`${normalizar(linha.titulo)} ${normalizar(linha.descricao)} ${normalizar(linha.curso_nome)}`.includes(busca)) {
+    if (
+      busca &&
+      !`${normalizar(linha.titulo)} ${normalizar(linha.descricao)} ${normalizar(linha.curso_nome)}`.includes(
+        busca,
+      )
+    ) {
       return false;
     }
     return true;
@@ -182,7 +187,16 @@ export function gerarCsvAtualizacoes(
   linhas: Atualizacao[],
   nomesIes: Record<string, string>,
 ): string {
-  const cabecalho = ["data", "ies_nome", "tipo", "aba", "curso_sigla", "curso_nome", "titulo", "descricao"];
+  const cabecalho = [
+    "data",
+    "ies_nome",
+    "tipo",
+    "aba",
+    "curso_sigla",
+    "curso_nome",
+    "titulo",
+    "descricao",
+  ];
   const registros = linhas.map((linha) => [
     linha.data,
     nomesIes[linha.ies_codigo] ?? linha.ies_codigo,

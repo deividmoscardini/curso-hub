@@ -182,7 +182,7 @@ function AuthenticatedLayout() {
                           <span>{t("layout.atualizacoes")}</span>
                           <NovidadesAtualizacoesBadge
                             userId={user.id}
-                            enabled={!!perfil && (perfil.admin_global || perfil.status === "aprovado")}
+                            enabled={!!perfil && (perfil.admin_global || perfil.status === "aprovado") && pathname !== "/atualizacoes"}
                           />
                         </Link>
                       </SidebarMenuButton>

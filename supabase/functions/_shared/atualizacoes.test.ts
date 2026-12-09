@@ -50,11 +50,15 @@ describe("filtros", () => {
       linha({ id: "recente", data: "2026-12-03", curso_nome: "Gestão Ágil" }),
       linha({ id: "antiga", data: "2026-12-02" }),
     ];
-    const filtradas = filtrarAtualizacoes(linhas, {
-      ...FILTROS_ATUALIZACOES_INICIAIS,
-      periodo: "7",
-      curso: "gestão",
-    }, agora);
+    const filtradas = filtrarAtualizacoes(
+      linhas,
+      {
+        ...FILTROS_ATUALIZACOES_INICIAIS,
+        periodo: "7",
+        curso: "gestão",
+      },
+      agora,
+    );
     expect(filtradas.map((item) => item.id)).toEqual(["recente"]);
   });
 });
@@ -69,9 +73,13 @@ describe("paginação e CSV", () => {
 
   it("exporta os campos pedidos com ponto e vírgula e BOM UTF-8", () => {
     const csv = gerarCsvAtualizacoes([linha({ titulo: "Turma; especial" })], { "411": "PUC Rio" });
-    expect(csv.startsWith("\uFEFF\"data\";\"ies_nome\";\"tipo\";\"aba\";\"curso_sigla\";\"curso_nome\";\"titulo\";\"descricao\"")).toBe(true);
-    expect(csv).toContain("\"PUC Rio\";\"Nova oferta\"");
-    expect(csv).toContain("\"Turma; especial\"");
+    expect(
+      csv.startsWith(
+        '\uFEFF"data";"ies_nome";"tipo";"aba";"curso_sigla";"curso_nome";"titulo";"descricao"',
+      ),
+    ).toBe(true);
+    expect(csv).toContain('"PUC Rio";"Nova oferta"');
+    expect(csv).toContain('"Turma; especial"');
   });
 });
 

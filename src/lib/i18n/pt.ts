@@ -730,4 +730,10 @@ export const pt = {
   },
 } as const;
 
-export type Dicionario = typeof pt;
+// Mantém a mesma estrutura de chaves, mas permite que cada idioma tenha
+// seus próprios textos (o tipo literal de PT não pode ser imposto ao ES).
+export type Dicionario = {
+  [Secao in keyof typeof pt]: {
+    [Chave in keyof (typeof pt)[Secao]]: string;
+  };
+};
