@@ -1,3 +1,4 @@
+import { SUPABASE_URL_PORTAL, SUPABASE_PUBLISHABLE_KEY_PORTAL } from "@/integrations/supabase/projeto";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,9 +35,9 @@ async function chamarAprovar(perfilId: string, escolha: EscolhaPapel) {
     body.papel = escolha;
   }
 
-  const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aprovar-usuario`, {
+  const resp = await fetch(`${SUPABASE_URL_PORTAL}/functions/v1/aprovar-usuario`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+    headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY_PORTAL },
     body: JSON.stringify(body),
   });
   const json = await resp.json();

@@ -1,3 +1,4 @@
+import { SUPABASE_URL_PORTAL, SUPABASE_PUBLISHABLE_KEY_PORTAL } from "@/integrations/supabase/projeto";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -108,11 +109,11 @@ function SolicitacaoDetalhePage() {
     mutationFn: async (payload: { decisao: "aprovar" | "rejeitar" | "devolver"; motivo_rejeicao?: string; comentario?: string }) => {
       const { data: session } = await supabase.auth.getSession();
       const token = session.session?.access_token;
-      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aplicar-solicitacao`, {
+      const resp = await fetch(`${SUPABASE_URL_PORTAL}/functions/v1/aplicar-solicitacao`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`, "content-type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          apikey: SUPABASE_PUBLISHABLE_KEY_PORTAL,
         },
         body: JSON.stringify({ solicitacao_id: id, ...payload }),
       });

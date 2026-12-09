@@ -1,3 +1,4 @@
+import { SUPABASE_URL_PORTAL, SUPABASE_PUBLISHABLE_KEY_PORTAL } from "@/integrations/supabase/projeto";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef } from "react";
@@ -165,13 +166,13 @@ function ImportarPlanilha({ tenantId, onDone }: { tenantId: string; onDone: () =
       const token = session.session?.access_token;
       if (!token) throw new Error("Sessão expirada");
 
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/importar-planilha`;
+      const url = `${SUPABASE_URL_PORTAL}/functions/v1/importar-planilha`;
       const resp = await fetch(url, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
           "content-type": "application/json",
-          "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "apikey": SUPABASE_PUBLISHABLE_KEY_PORTAL,
         },
         body: JSON.stringify({ tenant_id: tenantId, arquivo_base64: base64 }),
       });

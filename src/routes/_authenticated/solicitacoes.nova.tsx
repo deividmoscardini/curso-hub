@@ -1,3 +1,4 @@
+import { SUPABASE_URL_PORTAL, SUPABASE_PUBLISHABLE_KEY_PORTAL } from "@/integrations/supabase/projeto";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -136,9 +137,9 @@ async function calcularPrevia(
 ): Promise<{ linhas: unknown[]; aviso?: string } | null> {
   const { data: session } = await supabase.auth.getSession();
   const token = session.session?.access_token;
-  const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/calcular-previa`, {
+  const resp = await fetch(`${SUPABASE_URL_PORTAL}/functions/v1/calcular-previa`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+    headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY_PORTAL },
     body: JSON.stringify(body),
   });
   const json = await resp.json();

@@ -1,3 +1,4 @@
+import { SUPABASE_URL_PORTAL, SUPABASE_PUBLISHABLE_KEY_PORTAL } from "@/integrations/supabase/projeto";
 // Fase 8 — CRUD administrativo direto sobre calendario_linhas.
 // Só admin_global. Cenários que estão FORA do fluxo automatizado
 // (prova substitutiva, fechamento, cancelar oferta, correções pontuais)
@@ -103,12 +104,12 @@ function AdminCalendarioPage() {
     try {
       const { data: session } = await supabase.auth.getSession();
       const token = session.session?.access_token;
-      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/recalcular-datas`, {
+      const resp = await fetch(`${SUPABASE_URL_PORTAL}/functions/v1/recalcular-datas`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "content-type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          apikey: SUPABASE_PUBLISHABLE_KEY_PORTAL,
         },
         body: JSON.stringify({ tenant_id: tenantId, aba, ano: recalcularAno }),
       });

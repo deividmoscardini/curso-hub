@@ -1,3 +1,4 @@
+import { SUPABASE_URL_PORTAL, SUPABASE_PUBLISHABLE_KEY_PORTAL } from "@/integrations/supabase/projeto";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,9 +72,9 @@ export function UsuarioDrawer({ perfilId, onClose }: { perfilId: string; onClose
       const body: Record<string, unknown> = { perfil_id: perfilId };
       if (novoPapel === "admin_global") body.admin_global = true;
       else body.papel = novoPapel;
-      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aprovar-usuario`, {
+      const resp = await fetch(`${SUPABASE_URL_PORTAL}/functions/v1/aprovar-usuario`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+        headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY_PORTAL },
         body: JSON.stringify(body),
       });
       const json = await resp.json();
