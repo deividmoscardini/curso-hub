@@ -86,7 +86,7 @@ function SolicitacaoDetalhePage() {
     queryKey: ["solicitacao", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("solicitacoes")
+        .from("solicitacoes" as never)
         .select(`
           id, tenant_id, solicitante_id, tipo, aba, ano, curso_id,
           payload, previa, status, motivo_rejeicao,
@@ -534,10 +534,16 @@ function useAnaliseEstrutural(sol: SolicitacaoDetalhe | null | undefined): Anali
     queryKey: ["disciplinas-tenant", sol?.tenant_id],
     queryFn: async () => {
       if (!sol?.tenant_id) return [];
-      const { data } = await supabase.from("disciplinas")
+      const { data } = await supabase.from("disciplinas" as never)
         .select("nome, ch, tipo_oferta, curso_id, cursos(codigo, nome)")
         .eq("tenant_id", sol.tenant_id);
-      return data ?? [];
+      return (data ?? []) as unknown as Array<{
+        nome: string;
+        ch: number | null;
+        tipo_oferta: string;
+        curso_id: string;
+        cursos: { codigo: string; nome: string } | null;
+      }>;
     },
     enabled: sol?.tipo === "novo_curso" && !!sol?.tenant_id,
   });
@@ -549,7 +555,7 @@ function useAnaliseEstrutural(sol: SolicitacaoDetalhe | null | undefined): Anali
     queryKey: ["disciplinas-cross-tenant", sol?.tenant_id],
     queryFn: async () => {
       if (!sol?.tenant_id) return [];
-      const { data } = await supabase.from("disciplinas")
+      const { data } = await supabase.from("disciplinas" as never)
         .select("nome, ch, tenant_id, cursos(nome), tenants(nome)" as never)
         .neq("tenant_id", sol.tenant_id);
       return (data ?? []) as unknown as Array<{
@@ -925,7 +931,7 @@ function PreviaMotorCard({ sol }: { sol: SolicitacaoDetalhe }) {
       {sol.previa && (
         <CardContent>
           <pre className="max-h-96 overflow-auto rounded-md bg-muted/40 p-3 text-xs">
-            {JSON.stringify(sol.previa, null, 2)}
+            {JSON.stringify(sol.previa, null, 2) ?? ""}
           </pre>
         </CardContent>
       )}
@@ -985,12 +991,12 @@ function AlteracaoDeDataDetalheCard({
     queryFn: async () => {
       if (!payload.chave_natural) return null;
       const { data } = await supabase
-        .from("calendario_linhas")
+        .from("calendario_linhas" as never)
         .select("dados")
         .eq("tenant_id", sol.tenant_id)
         .eq("chave_natural", payload.chave_natural)
         .maybeSingle();
-      return data;
+      return data as unknown as { dados: Record<string, unknown> } | null;
     },
     enabled: !!payload.chave_natural,
   });

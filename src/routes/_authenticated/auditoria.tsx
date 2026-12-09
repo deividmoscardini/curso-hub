@@ -40,7 +40,7 @@ function AuditoriaPage() {
     queryKey: ["auditoria"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("log_auditoria")
+        .from("log_auditoria" as never)
         .select(`
           id, tenant_id, ator_id, acao, entidade, entidade_id,
           antes, depois, motivo, criado_em,

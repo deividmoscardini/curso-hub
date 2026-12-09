@@ -181,10 +181,10 @@ function IesForm({
       if (valor) {
         const { error } = await supabase.from("ies_oficial" as never).update({
           nome: payload.nome, slug: payload.slug, observacoes: payload.observacoes,
-        }).eq("codigo", valor.codigo);
+        } as never).eq("codigo", valor.codigo);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("ies_oficial" as never).insert(payload);
+        const { error } = await supabase.from("ies_oficial" as never).insert(payload as never);
         if (error) throw error;
       }
     },

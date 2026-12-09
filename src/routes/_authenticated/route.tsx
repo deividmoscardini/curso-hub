@@ -50,7 +50,7 @@ function AuthenticatedLayout() {
     queryKey: ["perfil", user.id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("perfis")
+        .from("perfis" as never)
         .select("id, nome, email, admin_global, status, motivo_rejeicao")
         .eq("id", user.id)
         .maybeSingle();
@@ -65,16 +65,17 @@ function AuthenticatedLayout() {
       // admin_global vê todos os tenants; membro comum vê os seus
       if (perfil?.admin_global) {
         const { data, error } = await supabase
-          .from("tenants")
+          .from("tenants" as never)
           .select("id, slug, nome, brand_slug")
           .order("nome");
         if (error) throw error;
-        return (data ?? []).map((t) => ({
-          tenant_id: t.id, papel: "owner" as PapelTenant, tenants: t,
+        const tenants = (data ?? []) as unknown as Array<{ id: string; slug: string; nome: string; brand_slug: string }>;
+        return tenants.map((tenant) => ({
+          tenant_id: tenant.id, papel: "owner" as PapelTenant, tenants: tenant,
         }));
       }
       const { data, error } = await supabase
-        .from("membros")
+        .from("membros" as never)
         .select("tenant_id, papel, tenants(id, slug, nome, brand_slug)")
         .eq("perfil_id", user.id);
       if (error) throw error;
@@ -353,7 +354,7 @@ function PendentesBadge() {
   const { data } = useQuery({
     queryKey: ["pendentes-count"],
     queryFn: async () => {
-      const { count } = await supabase.from("perfis")
+      const { count } = await supabase.from("perfis" as never)
         .select("id", { count: "exact", head: true })
         .eq("status", "pendente");
       return count ?? 0;

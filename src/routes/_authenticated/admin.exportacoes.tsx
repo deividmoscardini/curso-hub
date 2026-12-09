@@ -71,7 +71,7 @@ function AdminExportacoesPage() {
     queryKey: ["tenants-com-ies"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("tenants")
+        .from("tenants" as never)
         .select(`id, nome, ies_codigo, ies_oficial(codigo, nome)` as never);
       if (error) throw error;
       return (data ?? []) as unknown as TenantRow[];
@@ -101,7 +101,7 @@ function AdminExportacoesPage() {
     queryKey: ["alteracoes-recentes", dataInicio, dataFim],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("solicitacoes")
+        .from("solicitacoes" as never)
         .select(`tenant_id, tipo, status, aplicado_em, payload`)
         .in("tipo", ["alterar_data_live", "alterar_data_termino", "alterar_data_inicio"])
         .in("status", ["aprovada", "aplicada"])

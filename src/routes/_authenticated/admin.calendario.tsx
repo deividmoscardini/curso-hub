@@ -148,7 +148,7 @@ function AdminCalendarioPage() {
     queryKey: ["admin-calendario", tenantId, aba],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("calendario_linhas")
+        .from("calendario_linhas" as never)
         .select("id, tenant_id, aba, ano, ordem, chave_natural, dados, comentarios")
         .eq("tenant_id", tenantId)
         .eq("aba", aba)
@@ -158,7 +158,7 @@ function AdminCalendarioPage() {
         .order("ordem", { ascending: true })
         .limit(2000);
       if (error) throw error;
-      return (data ?? []) as LinhaEditavel[];
+      return (data ?? []) as unknown as LinhaEditavel[];
     },
   });
 

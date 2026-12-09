@@ -51,7 +51,7 @@ function DetalheUsuarioPage() {
     queryKey: ["admin-usuario-membros", id],
     queryFn: async () => {
       const { data } = await supabase
-        .from("membros")
+        .from("membros" as never)
         .select("tenant_id, papel, tenants(id, nome)")
         .eq("perfil_id", id);
       return (data ?? []) as unknown as MembroDetalhe[];
@@ -63,12 +63,12 @@ function DetalheUsuarioPage() {
     queryKey: ["admin-usuario-logs", id],
     queryFn: async () => {
       const { data } = await supabase
-        .from("log_auditoria")
+        .from("log_auditoria" as never)
         .select("id, acao, entidade, motivo, criado_em")
         .or(`ator_id.eq.${id},entidade_id.eq.${id}`)
         .order("criado_em", { ascending: false })
         .limit(50);
-      return (data ?? []) as LogRow[];
+      return (data ?? []) as unknown as LogRow[];
     },
     enabled: !!atual?.admin_global,
   });

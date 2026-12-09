@@ -75,7 +75,7 @@ function SolicitacoesListaPage() {
     queryKey: ["solicitacoes-lista", tenantId, perfil?.id, efetivoEscopo],
     queryFn: async () => {
       let q = supabase
-        .from("solicitacoes")
+        .from("solicitacoes" as never)
         .select(`id, tenant_id, tipo, aba, ano, status, criado_em, solicitante_id, payload, solicitante:solicitante_id(nome, email)`)
         .order("criado_em", { ascending: false })
         .limit(400);

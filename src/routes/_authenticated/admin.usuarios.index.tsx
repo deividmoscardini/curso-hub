@@ -52,7 +52,7 @@ function AdminUsuariosPage() {
         .select("id, nome, email, admin_global, status, criado_em, aprovado_em, motivo_rejeicao")
         .order("criado_em", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Perfil[];
+      return (data ?? []) as unknown as Perfil[];
     },
     enabled: !!atual?.admin_global,
   });
@@ -62,10 +62,11 @@ function AdminUsuariosPage() {
   const { data: membros } = useQuery({
     queryKey: ["admin-usuarios-papel-representante"],
     queryFn: async () => {
-      const { data: t } = await supabase.from("tenants").select("id").limit(1).single();
-      if (!t) return [] as MembroLinha[];
-      const { data } = await supabase.from("membros").select("perfil_id, papel").eq("tenant_id", t.id);
-      return (data ?? []) as MembroLinha[];
+      const { data: t } = await supabase.from("tenants" as never).select("id").limit(1).single();
+      const tenant = t as unknown as { id: string } | null;
+      if (!tenant) return [] as MembroLinha[];
+      const { data } = await supabase.from("membros" as never).select("perfil_id, papel").eq("tenant_id", tenant.id);
+      return (data ?? []) as unknown as MembroLinha[];
     },
     enabled: !!atual?.admin_global,
   });

@@ -113,7 +113,7 @@ async function criarSolicitacao(payload: {
 }): Promise<string> {
   const { data: user } = await supabase.auth.getUser();
   const solicitante_id = user.user?.id;
-  const { data, error } = await supabase.from("solicitacoes").insert({
+  const { data, error } = await supabase.from("solicitacoes" as never).insert({
     tenant_id: payload.tenant_id,
     solicitante_id,
     tipo: payload.tipo,
@@ -123,9 +123,9 @@ async function criarSolicitacao(payload: {
     payload: payload.payload,
     previa: payload.previa ?? null,
     status: "pendente",
-  }).select("id").single();
+  } as never).select("id").single();
   if (error) throw error;
-  return data.id;
+  return (data as unknown as { id: string }).id;
 }
 
 // Chama a edge function calcular-previa. Retorna { linhas, aviso? } ou null se erro.
@@ -237,8 +237,8 @@ function FormNovoCurso({ tenantId, onDone }: { tenantId: string; onDone: (id: st
   const { data: cursosExistentes } = useQuery({
     queryKey: ["cursos-tenant", tenantId],
     queryFn: async () => {
-      const { data } = await supabase.from("cursos").select("id, codigo, nome").eq("tenant_id", tenantId);
-      return (data ?? []) as Array<{ id: string; codigo: string; nome: string }>;
+      const { data } = await supabase.from("cursos" as never).select("id, codigo, nome").eq("tenant_id", tenantId);
+      return (data ?? []) as unknown as Array<{ id: string; codigo: string; nome: string }>;
     },
   });
 
@@ -1102,8 +1102,8 @@ function FormReordenar({ tenantId, onDone }: { tenantId: string; onDone: (id: st
   const { data: cursos } = useQuery({
     queryKey: ["cursos-do-tenant", tenantId],
     queryFn: async () => {
-      const { data } = await supabase.from("cursos").select("id, codigo, nome").eq("tenant_id", tenantId).order("codigo");
-      return (data ?? []) as CursoRef[];
+      const { data } = await supabase.from("cursos" as never).select("id, codigo, nome").eq("tenant_id", tenantId).order("codigo");
+      return (data ?? []) as unknown as CursoRef[];
     },
   });
 
@@ -1111,10 +1111,10 @@ function FormReordenar({ tenantId, onDone }: { tenantId: string; onDone: (id: st
     queryKey: ["disciplinas-do-curso", cursoId],
     queryFn: async () => {
       if (!cursoId) return [];
-      const { data } = await supabase.from("disciplinas")
+      const { data } = await supabase.from("disciplinas" as never)
         .select("nome, ordem_carrossel, ch, tipo_oferta")
         .eq("curso_id", cursoId).order("ordem_carrossel");
-      return (data ?? []) as Array<{ nome: string; ordem_carrossel: number; ch: number | null; tipo_oferta: "A" | "C" }>;
+      return (data ?? []) as unknown as Array<{ nome: string; ordem_carrossel: number; ch: number | null; tipo_oferta: "A" | "C" }>;
     },
     enabled: !!cursoId,
   });
