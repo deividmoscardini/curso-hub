@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench, BarChart3, Building2, Share2 } from "lucide-react";
+import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench, BarChart3, Building2, Share2, Bell } from "lucide-react";
+import { textoBadgeNovidades } from "@/lib/atualizacoes";
 import { useT } from "@/contexts/i18n";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { useRouterState } from "@tanstack/react-router";
@@ -174,6 +175,18 @@ function AuthenticatedLayout() {
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild isActive={isActive("/atualizacoes")}>
+                        <Link to="/atualizacoes">
+                          <Bell />
+                          <span>{t("layout.atualizacoes")}</span>
+                          <NovidadesAtualizacoesBadge
+                            userId={user.id}
+                            enabled={!!perfil && (perfil.admin_global || perfil.status === "aprovado")}
+                          />
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>
@@ -312,6 +325,25 @@ function AuthenticatedLayout() {
       </SidebarProvider>
     </TenantContext.Provider>
   );
+}
+
+// Contador de itens criados depois da última visita ao feed. A leitura não
+// marca a visita; isso só acontece ao abrir a própria tela de Atualizações.
+function NovidadesAtualizacoesBadge({ userId, enabled }: { userId: string; enabled: boolean }) {
+  const { data } = useQuery({
+    queryKey: ["novidades-atualizacoes", userId],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("contar_novidades_atualizacoes" as never);
+      if (error) throw error;
+      return Number(data ?? 0);
+    },
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+  });
+  const texto = textoBadgeNovidades(data ?? 0);
+  if (!texto) return null;
+  return <Badge variant="destructive" className="ml-auto animate-pulse text-[10px]">{texto}</Badge>;
 }
 
 // Fase 6.M6 — Badge numerico ao lado do link "Usuarios" quando ha

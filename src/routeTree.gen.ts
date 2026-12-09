@@ -9,36 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedAuditoriaRouteImport } from './routes/_authenticated/auditoria'
-import { Route as AuthenticatedAdminCalendarioRouteImport } from './routes/_authenticated/admin.calendario'
-import { Route as AuthenticatedAdminExportacoesRouteImport } from './routes/_authenticated/admin.exportacoes'
-import { Route as AuthenticatedAdminIesRouteImport } from './routes/_authenticated/admin.ies'
-import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin.relatorios'
-import { Route as AuthenticatedAdminSolicitacoesRouteImport } from './routes/_authenticated/admin.solicitacoes'
-import { Route as AuthenticatedCalendarioIndexRouteImport } from './routes/_authenticated/calendario.index'
-import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
 import { Route as AuthenticatedSolicitacoesIndexRouteImport } from './routes/_authenticated/solicitacoes.index'
-import { Route as AuthenticatedSolicitacoesIdRouteImport } from './routes/_authenticated/solicitacoes.$id'
+import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
+import { Route as AuthenticatedCalendarioIndexRouteImport } from './routes/_authenticated/calendario.index'
+import { Route as AuthenticatedAtualizacoesIndexRouteImport } from './routes/_authenticated/atualizacoes.index'
 import { Route as AuthenticatedSolicitacoesNovaRouteImport } from './routes/_authenticated/solicitacoes.nova'
+import { Route as AuthenticatedSolicitacoesIdRouteImport } from './routes/_authenticated/solicitacoes.$id'
+import { Route as AuthenticatedAdminSolicitacoesRouteImport } from './routes/_authenticated/admin.solicitacoes'
+import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin.relatorios'
+import { Route as AuthenticatedAdminIesRouteImport } from './routes/_authenticated/admin.ies'
+import { Route as AuthenticatedAdminExportacoesRouteImport } from './routes/_authenticated/admin.exportacoes'
+import { Route as AuthenticatedAdminCalendarioRouteImport } from './routes/_authenticated/admin.calendario'
 import { Route as AuthenticatedAdminUsuariosIndexRouteImport } from './routes/_authenticated/admin.usuarios.index'
-import { Route as AuthenticatedAdminUsuariosIdRouteImport } from './routes/_authenticated/admin.usuarios.$id'
 import { Route as AuthenticatedAdminUsuariosPendentesRouteImport } from './routes/_authenticated/admin.usuarios.pendentes'
+import { Route as AuthenticatedAdminUsuariosIdRouteImport } from './routes/_authenticated/admin.usuarios.$id'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAuditoriaRoute = AuthenticatedAuditoriaRouteImport.update({
@@ -46,39 +47,10 @@ const AuthenticatedAuditoriaRoute = AuthenticatedAuditoriaRouteImport.update({
   path: '/auditoria',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAdminCalendarioRoute =
-  AuthenticatedAdminCalendarioRouteImport.update({
-    id: '/admin/calendario',
-    path: '/admin/calendario',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminExportacoesRoute =
-  AuthenticatedAdminExportacoesRouteImport.update({
-    id: '/admin/exportacoes',
-    path: '/admin/exportacoes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminIesRoute = AuthenticatedAdminIesRouteImport.update({
-  id: '/admin/ies',
-  path: '/admin/ies',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminRelatoriosRoute =
-  AuthenticatedAdminRelatoriosRouteImport.update({
-    id: '/admin/relatorios',
-    path: '/admin/relatorios',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminSolicitacoesRoute =
-  AuthenticatedAdminSolicitacoesRouteImport.update({
-    id: '/admin/solicitacoes',
-    path: '/admin/solicitacoes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCalendarioIndexRoute =
-  AuthenticatedCalendarioIndexRouteImport.update({
-    id: '/calendario/',
-    path: '/calendario/',
+const AuthenticatedSolicitacoesIndexRoute =
+  AuthenticatedSolicitacoesIndexRouteImport.update({
+    id: '/solicitacoes/',
+    path: '/solicitacoes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedProdutosIndexRoute =
@@ -87,16 +59,16 @@ const AuthenticatedProdutosIndexRoute =
     path: '/produtos/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSolicitacoesIndexRoute =
-  AuthenticatedSolicitacoesIndexRouteImport.update({
-    id: '/solicitacoes/',
-    path: '/solicitacoes/',
+const AuthenticatedCalendarioIndexRoute =
+  AuthenticatedCalendarioIndexRouteImport.update({
+    id: '/calendario/',
+    path: '/calendario/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSolicitacoesIdRoute =
-  AuthenticatedSolicitacoesIdRouteImport.update({
-    id: '/solicitacoes/$id',
-    path: '/solicitacoes/$id',
+const AuthenticatedAtualizacoesIndexRoute =
+  AuthenticatedAtualizacoesIndexRouteImport.update({
+    id: '/atualizacoes/',
+    path: '/atualizacoes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSolicitacoesNovaRoute =
@@ -105,22 +77,57 @@ const AuthenticatedSolicitacoesNovaRoute =
     path: '/solicitacoes/nova',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSolicitacoesIdRoute =
+  AuthenticatedSolicitacoesIdRouteImport.update({
+    id: '/solicitacoes/$id',
+    path: '/solicitacoes/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminSolicitacoesRoute =
+  AuthenticatedAdminSolicitacoesRouteImport.update({
+    id: '/admin/solicitacoes',
+    path: '/admin/solicitacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminRelatoriosRoute =
+  AuthenticatedAdminRelatoriosRouteImport.update({
+    id: '/admin/relatorios',
+    path: '/admin/relatorios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminIesRoute = AuthenticatedAdminIesRouteImport.update({
+  id: '/admin/ies',
+  path: '/admin/ies',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminExportacoesRoute =
+  AuthenticatedAdminExportacoesRouteImport.update({
+    id: '/admin/exportacoes',
+    path: '/admin/exportacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminCalendarioRoute =
+  AuthenticatedAdminCalendarioRouteImport.update({
+    id: '/admin/calendario',
+    path: '/admin/calendario',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminUsuariosIndexRoute =
   AuthenticatedAdminUsuariosIndexRouteImport.update({
     id: '/admin/usuarios/',
     path: '/admin/usuarios/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminUsuariosIdRoute =
-  AuthenticatedAdminUsuariosIdRouteImport.update({
-    id: '/admin/usuarios/$id',
-    path: '/admin/usuarios/$id',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedAdminUsuariosPendentesRoute =
   AuthenticatedAdminUsuariosPendentesRouteImport.update({
     id: '/admin/usuarios/pendentes',
     path: '/admin/usuarios/pendentes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminUsuariosIdRoute =
+  AuthenticatedAdminUsuariosIdRouteImport.update({
+    id: '/admin/usuarios/$id',
+    path: '/admin/usuarios/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/solicitacoes/$id': typeof AuthenticatedSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AuthenticatedSolicitacoesNovaRoute
+  '/atualizacoes/': typeof AuthenticatedAtualizacoesIndexRoute
   '/calendario/': typeof AuthenticatedCalendarioIndexRoute
   '/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/solicitacoes/': typeof AuthenticatedSolicitacoesIndexRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/solicitacoes/$id': typeof AuthenticatedSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AuthenticatedSolicitacoesNovaRoute
+  '/atualizacoes': typeof AuthenticatedAtualizacoesIndexRoute
   '/calendario': typeof AuthenticatedCalendarioIndexRoute
   '/produtos': typeof AuthenticatedProdutosIndexRoute
   '/solicitacoes': typeof AuthenticatedSolicitacoesIndexRoute
@@ -173,6 +182,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/_authenticated/solicitacoes/$id': typeof AuthenticatedSolicitacoesIdRoute
   '/_authenticated/solicitacoes/nova': typeof AuthenticatedSolicitacoesNovaRoute
+  '/_authenticated/atualizacoes/': typeof AuthenticatedAtualizacoesIndexRoute
   '/_authenticated/calendario/': typeof AuthenticatedCalendarioIndexRoute
   '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/_authenticated/solicitacoes/': typeof AuthenticatedSolicitacoesIndexRoute
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/admin/solicitacoes'
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
+    | '/atualizacoes/'
     | '/calendario/'
     | '/produtos/'
     | '/solicitacoes/'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/admin/solicitacoes'
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
+    | '/atualizacoes'
     | '/calendario'
     | '/produtos'
     | '/solicitacoes'
@@ -230,6 +242,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/solicitacoes'
     | '/_authenticated/solicitacoes/$id'
     | '/_authenticated/solicitacoes/nova'
+    | '/_authenticated/atualizacoes/'
     | '/_authenticated/calendario/'
     | '/_authenticated/produtos/'
     | '/_authenticated/solicitacoes/'
@@ -246,11 +259,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -260,11 +273,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/auditoria': {
@@ -274,46 +287,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuditoriaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/calendario': {
-      id: '/_authenticated/admin/calendario'
-      path: '/admin/calendario'
-      fullPath: '/admin/calendario'
-      preLoaderRoute: typeof AuthenticatedAdminCalendarioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/exportacoes': {
-      id: '/_authenticated/admin/exportacoes'
-      path: '/admin/exportacoes'
-      fullPath: '/admin/exportacoes'
-      preLoaderRoute: typeof AuthenticatedAdminExportacoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/ies': {
-      id: '/_authenticated/admin/ies'
-      path: '/admin/ies'
-      fullPath: '/admin/ies'
-      preLoaderRoute: typeof AuthenticatedAdminIesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/relatorios': {
-      id: '/_authenticated/admin/relatorios'
-      path: '/admin/relatorios'
-      fullPath: '/admin/relatorios'
-      preLoaderRoute: typeof AuthenticatedAdminRelatoriosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/solicitacoes': {
-      id: '/_authenticated/admin/solicitacoes'
-      path: '/admin/solicitacoes'
-      fullPath: '/admin/solicitacoes'
-      preLoaderRoute: typeof AuthenticatedAdminSolicitacoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/calendario/': {
-      id: '/_authenticated/calendario/'
-      path: '/calendario'
-      fullPath: '/calendario/'
-      preLoaderRoute: typeof AuthenticatedCalendarioIndexRouteImport
+    '/_authenticated/solicitacoes/': {
+      id: '/_authenticated/solicitacoes/'
+      path: '/solicitacoes'
+      fullPath: '/solicitacoes/'
+      preLoaderRoute: typeof AuthenticatedSolicitacoesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/produtos/': {
@@ -323,18 +301,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProdutosIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/solicitacoes/': {
-      id: '/_authenticated/solicitacoes/'
-      path: '/solicitacoes'
-      fullPath: '/solicitacoes/'
-      preLoaderRoute: typeof AuthenticatedSolicitacoesIndexRouteImport
+    '/_authenticated/calendario/': {
+      id: '/_authenticated/calendario/'
+      path: '/calendario'
+      fullPath: '/calendario/'
+      preLoaderRoute: typeof AuthenticatedCalendarioIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/solicitacoes/$id': {
-      id: '/_authenticated/solicitacoes/$id'
-      path: '/solicitacoes/$id'
-      fullPath: '/solicitacoes/$id'
-      preLoaderRoute: typeof AuthenticatedSolicitacoesIdRouteImport
+    '/_authenticated/atualizacoes/': {
+      id: '/_authenticated/atualizacoes/'
+      path: '/atualizacoes'
+      fullPath: '/atualizacoes/'
+      preLoaderRoute: typeof AuthenticatedAtualizacoesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/solicitacoes/nova': {
@@ -344,6 +322,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSolicitacoesNovaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/solicitacoes/$id': {
+      id: '/_authenticated/solicitacoes/$id'
+      path: '/solicitacoes/$id'
+      fullPath: '/solicitacoes/$id'
+      preLoaderRoute: typeof AuthenticatedSolicitacoesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/solicitacoes': {
+      id: '/_authenticated/admin/solicitacoes'
+      path: '/admin/solicitacoes'
+      fullPath: '/admin/solicitacoes'
+      preLoaderRoute: typeof AuthenticatedAdminSolicitacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/relatorios': {
+      id: '/_authenticated/admin/relatorios'
+      path: '/admin/relatorios'
+      fullPath: '/admin/relatorios'
+      preLoaderRoute: typeof AuthenticatedAdminRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/ies': {
+      id: '/_authenticated/admin/ies'
+      path: '/admin/ies'
+      fullPath: '/admin/ies'
+      preLoaderRoute: typeof AuthenticatedAdminIesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/exportacoes': {
+      id: '/_authenticated/admin/exportacoes'
+      path: '/admin/exportacoes'
+      fullPath: '/admin/exportacoes'
+      preLoaderRoute: typeof AuthenticatedAdminExportacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/calendario': {
+      id: '/_authenticated/admin/calendario'
+      path: '/admin/calendario'
+      fullPath: '/admin/calendario'
+      preLoaderRoute: typeof AuthenticatedAdminCalendarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/usuarios/': {
       id: '/_authenticated/admin/usuarios/'
       path: '/admin/usuarios'
@@ -351,18 +371,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsuariosIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/usuarios/$id': {
-      id: '/_authenticated/admin/usuarios/$id'
-      path: '/admin/usuarios/$id'
-      fullPath: '/admin/usuarios/$id'
-      preLoaderRoute: typeof AuthenticatedAdminUsuariosIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/admin/usuarios/pendentes': {
       id: '/_authenticated/admin/usuarios/pendentes'
       path: '/admin/usuarios/pendentes'
       fullPath: '/admin/usuarios/pendentes'
       preLoaderRoute: typeof AuthenticatedAdminUsuariosPendentesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/usuarios/$id': {
+      id: '/_authenticated/admin/usuarios/$id'
+      path: '/admin/usuarios/$id'
+      fullPath: '/admin/usuarios/$id'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -377,6 +397,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminSolicitacoesRoute: typeof AuthenticatedAdminSolicitacoesRoute
   AuthenticatedSolicitacoesIdRoute: typeof AuthenticatedSolicitacoesIdRoute
   AuthenticatedSolicitacoesNovaRoute: typeof AuthenticatedSolicitacoesNovaRoute
+  AuthenticatedAtualizacoesIndexRoute: typeof AuthenticatedAtualizacoesIndexRoute
   AuthenticatedCalendarioIndexRoute: typeof AuthenticatedCalendarioIndexRoute
   AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
   AuthenticatedSolicitacoesIndexRoute: typeof AuthenticatedSolicitacoesIndexRoute
@@ -394,6 +415,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminSolicitacoesRoute: AuthenticatedAdminSolicitacoesRoute,
   AuthenticatedSolicitacoesIdRoute: AuthenticatedSolicitacoesIdRoute,
   AuthenticatedSolicitacoesNovaRoute: AuthenticatedSolicitacoesNovaRoute,
+  AuthenticatedAtualizacoesIndexRoute: AuthenticatedAtualizacoesIndexRoute,
   AuthenticatedCalendarioIndexRoute: AuthenticatedCalendarioIndexRoute,
   AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
   AuthenticatedSolicitacoesIndexRoute: AuthenticatedSolicitacoesIndexRoute,
