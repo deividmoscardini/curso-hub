@@ -241,6 +241,7 @@ function FormNovoCurso({ tenantId, onDone }: { tenantId: string; onDone: (id: st
   const [captacaoE1, setCaptacaoE1] = useState("");
   const [captacaoE2, setCaptacaoE2] = useState("");
   const [paCh, setPaCh] = useState("60");
+  const [curriculo, setCurriculo] = useState("");
   const [gerandoPrevia, setGerandoPrevia] = useState(false);
   // S4+S5 — linhas dinamicas de disciplinas com pre-requisito
   const [disciplinas, setDisciplinas] = useState<DisciplinaLinha[]>(() => [novaLinhaDisciplina(1, 20)]);
@@ -367,6 +368,7 @@ function FormNovoCurso({ tenantId, onDone }: { tenantId: string; onDone: (id: st
           captacao_e1: captacaoE1,
           captacao_e2: captacaoE2 || null,
           pa_ch: parseInt(paCh, 10) || 60,
+          curriculo: curriculo.trim() || null,
         }),
       },
       previa,
@@ -642,6 +644,11 @@ function FormNovoCurso({ tenantId, onDone }: { tenantId: string; onDone: (id: st
             <Campo label={t("solicitacao_nova.captacao_e1")}>
               <Input type="date" value={captacaoE1} onChange={(e) => setCaptacaoE1(e.target.value)} />
               <div className="mt-1 text-[10px] text-muted-foreground">{t("solicitacao_nova.captacao_e1_desc")}</div>
+            </Campo>
+            {/* Fase 19 — Currículo da oferta (vai para o arquivo do Registro Acadêmico) */}
+            <Campo label="Currículo">
+              <Input value={curriculo} onChange={(e) => setCurriculo(e.target.value)} placeholder="jan/27" />
+              <div className="mt-1 text-[10px] text-muted-foreground">Usado na exportação de Abertura de turmas. Pode ficar vazio e ser preenchido depois na fila.</div>
             </Campo>
             {/* (c) Data de início das aulas */}
             <Campo label={t("solicitacao_nova.data_inicio_aulas")}>

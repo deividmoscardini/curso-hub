@@ -19,6 +19,7 @@ import {
   COLUNAS_ASSIST, montarLinhaAssist, toCsv,
   type LinhaCalendario, type InfoIes,
 } from "@/lib/export-assist-n8n";
+import { AberturaTurmas } from "@/components/exportacoes/AberturaTurmas";
 
 export const Route = createFileRoute("/_authenticated/admin/exportacoes")({
   head: () => ({ meta: [{ title: "Exportações — Admin" }] }),
@@ -234,6 +235,8 @@ function AdminExportacoesPage() {
           </CardContent>
         </Card>
       )}
+
+      <AberturaTurmas tenants={(tenants ?? []).map((tn) => ({ id: tn.id, nome: tn.nome }))} />
 
       <Card>
         <CardHeader>
