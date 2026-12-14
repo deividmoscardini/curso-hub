@@ -31,7 +31,10 @@ export function FiltroProdutos() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 w-full justify-between text-xs font-normal">
+        {/* text-foreground explícito: dentro da sidebar o botão herdaria a cor
+            clara do texto da barra sobre o fundo claro do botão (invisível). */}
+        <Button variant="outline" size="sm" className="h-8 w-full justify-between text-xs font-normal text-foreground">
+
           <span className="truncate">{rotulo}</span>
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
         </Button>
