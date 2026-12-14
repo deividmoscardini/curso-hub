@@ -421,7 +421,7 @@ export function AberturaTurmas({ tenants }: { tenants: TenantOpcao[] }) {
                     Currículo
                     <Input
                       className={`h-8 w-28 text-sm ${g.curriculo ? "" : "border-rose-400"}`}
-                      placeholder="jan/24"
+                      placeholder="mês/ano"
                       value={valorCurriculo}
                       onChange={(e) => setRascunhoCurriculo((r) => ({ ...r, [g.chave]: e.target.value }))}
                       onBlur={() => salvarCurriculo(g)}
