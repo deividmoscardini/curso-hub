@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useTenant } from "@/contexts/tenant";
+import { useTenant, nomeDoProduto } from "@/contexts/tenant";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -49,7 +49,8 @@ const STATUS_POR_ABA: Record<Exclude<AbaStatus, "todos">, string[]> = {
 };
 
 function SolicitacoesListaPage() {
-  const { tenantId, perfil, papel } = useTenant();
+  const { tenantIds, tenants, perfil, papel } = useTenant();
+  const variosProdutos = tenantIds.length > 1;
   const { t, idioma } = useT();
   const [aba, setAba] = useState<AbaStatus>("todos");
   // Fase 12.26 — Deivid (18/09): "painel para o usuário consultar os
@@ -72,14 +73,14 @@ function SolicitacoesListaPage() {
   const efetivoEscopo: "meus" | "tenant" = podeVerTodos ? escopo : "meus";
 
   const { data: solicitacoes } = useQuery({
-    queryKey: ["solicitacoes-lista", tenantId, perfil?.id, efetivoEscopo],
+    queryKey: ["solicitacoes-lista", tenantIds.join(","), perfil?.id, efetivoEscopo],
     queryFn: async () => {
       let q = supabase
         .from("solicitacoes")
         .select(`id, tenant_id, tipo, aba, ano, status, criado_em, solicitante_id, payload, solicitante:solicitante_id(nome, email)`)
         .order("criado_em", { ascending: false })
         .limit(400);
-      if (tenantId) q = q.eq("tenant_id", tenantId);
+      if (tenantIds.length > 0) q = q.in("tenant_id", tenantIds);
       if (efetivoEscopo === "meus" && perfil?.id) q = q.eq("solicitante_id", perfil.id);
       const { data, error } = await q;
       if (error) throw error;
@@ -171,6 +172,7 @@ function SolicitacoesListaPage() {
                   <tr>
                     <th className="p-2">{t("solicitacoes_lista.coluna_protocolo")}</th>
                     <th className="p-2">{t("solicitacoes_lista.coluna_criada")}</th>
+                    {variosProdutos && <th className="p-2">{t("produtos_filtro.coluna")}</th>}
                     <th className="p-2">{t("admin_solicitacoes.coluna_solicitante")}</th>
                     <th className="p-2">{t("solicitacoes_lista.coluna_tipo")}</th>
                     <th className="p-2">{t("solicitacoes_lista.coluna_resumo")}</th>
@@ -184,6 +186,7 @@ function SolicitacoesListaPage() {
                     <tr key={s.id} className="border-t hover:bg-muted/20">
                       <td className="p-2 font-mono text-xs text-muted-foreground">{protocoloDe(s.id)}</td>
                       <td className="p-2 text-xs">{formatarDataHora(s.criado_em, idioma)}</td>
+                      {variosProdutos && <td className="p-2 text-xs">{nomeDoProduto(tenants, s.tenant_id)}</td>}
                       <td className="p-2 text-xs">{s.solicitante?.nome ?? "—"}</td>
                       <td className="p-2 text-xs">{labelTipoSolicitacao(s.tipo, idioma)}</td>
                       <td className="p-2 text-xs text-muted-foreground">{resumirSolicitacao(s, idioma)}</td>

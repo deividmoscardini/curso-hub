@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useTenant } from "@/contexts/tenant";
+import { useTenant, nomeDoProduto } from "@/contexts/tenant";
+import { AgendaCalendario } from "@/components/calendario/AgendaCalendario";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { CalendarDays, AlertTriangle, History, SlidersHorizontal } from "lucide-react";
+import { CalendarDays, AlertTriangle, History, SlidersHorizontal, Table2, CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useT } from "@/contexts/i18n";
@@ -29,6 +30,11 @@ interface SearchParams {
   aba?: Aba;
   ano?: string;
   f?: string;
+  // Modo Agenda: ?modo=agenda&mes=2026-02&dia=2026-02-05&abas=disciplinas,fechamento
+  modo?: "agenda";
+  mes?: string;
+  dia?: string;
+  abas?: string;
 }
 
 const ABAS_VALIDAS: Aba[] = ["disciplinas", "projeto_aplicacao", "prova_substitutiva", "fechamento"];
@@ -44,6 +50,10 @@ export const Route = createFileRoute("/_authenticated/calendario/")({
     aba: typeof s.aba === "string" && ABAS_VALIDAS.includes(s.aba as Aba) ? (s.aba as Aba) : undefined,
     ano: typeof s.ano === "string" ? s.ano : undefined,
     f: typeof s.f === "string" ? s.f : undefined,
+    modo: s.modo === "agenda" ? "agenda" : undefined,
+    mes: typeof s.mes === "string" && /^\d{4}-\d{2}$/.test(s.mes) ? s.mes : undefined,
+    dia: typeof s.dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.dia) ? s.dia : undefined,
+    abas: typeof s.abas === "string" ? s.abas : undefined,
   }),
   component: CalendarioPage,
 });
@@ -61,6 +71,7 @@ interface EventoComentario {
 
 interface Linha {
   id: string;
+  tenant_id: string;
   aba: Aba;
   ano: number;
   ordem: number;
@@ -72,7 +83,9 @@ interface Linha {
 }
 
 function CalendarioPage() {
-  const { tenantId, tenants, loading } = useTenant();
+  const { tenantIds, tenants, loading } = useTenant();
+  const variosProdutos = tenantIds.length > 1;
+  const chaveProdutos = tenantIds.join(",");
   const { t } = useT();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -90,27 +103,40 @@ function CalendarioPage() {
   const [anoFiltro, setAnoFiltro] = useState<string>(search.ano ?? "");
   const [filtros, setFiltros] = useState<FiltrosEstado>(() => decodeFiltros(search.f));
   const [drawerAberto, setDrawerAberto] = useState(false);
+  const [modo, setModo] = useState<"tabela" | "agenda">(search.modo === "agenda" ? "agenda" : "tabela");
+  const [agendaMes, setAgendaMes] = useState<string>(
+    search.mes ?? search.dia?.slice(0, 7) ?? new Date().toISOString().slice(0, 7),
+  );
+  const [agendaDia, setAgendaDia] = useState<string | null>(search.dia ?? null);
+  const [agendaAbas, setAgendaAbas] = useState<AbaCalendario[]>(() =>
+    (search.abas ?? "").split(",").filter((a): a is AbaCalendario => ABAS_VALIDAS.includes(a as Aba)),
+  );
 
   useEffect(() => {
+    const agenda = modo === "agenda";
     navigate({
       search: {
         aba: aba === "disciplinas" ? undefined : aba,
         ano: anoFiltro || undefined,
         f: encodeFiltros(filtros),
+        modo: agenda ? "agenda" : undefined,
+        mes: agenda ? agendaMes : undefined,
+        dia: agenda ? (agendaDia ?? undefined) : undefined,
+        abas: agenda && agendaAbas.length > 0 ? agendaAbas.join(",") : undefined,
       },
       replace: true,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aba, anoFiltro, filtros]);
+  }, [aba, anoFiltro, filtros, modo, agendaMes, agendaDia, agendaAbas]);
 
   const { data: linhas, isLoading } = useQuery({
-    queryKey: ["calendario", tenantId, aba],
+    queryKey: ["calendario", chaveProdutos, aba],
     queryFn: async () => {
-      if (!tenantId) return [];
+      if (tenantIds.length === 0) return [];
       const { data, error } = await supabase
         .from("calendario_linhas")
-        .select("id, aba, ano, ordem, chave_natural, dados, conflitos, comentarios, curso_id")
-        .eq("tenant_id", tenantId)
+        .select("id, tenant_id, aba, ano, ordem, chave_natural, dados, conflitos, comentarios, curso_id")
+        .in("tenant_id", tenantIds)
         .eq("aba", aba)
         // Fase 12.19 — ordenar por codigo do curso (jsonb) e depois por
         // sequencia de captacao (`ordem`). Bruna: "a ordem de apresentacao
@@ -123,27 +149,27 @@ function CalendarioPage() {
       if (error) throw error;
       return (data ?? []) as Linha[];
     },
-    enabled: !!tenantId,
+    enabled: tenantIds.length > 0 && modo === "tabela",
   });
 
   const { data: totais } = useQuery({
-    queryKey: ["calendario-totais", tenantId],
+    queryKey: ["calendario-totais", chaveProdutos],
     queryFn: async () => {
-      if (!tenantId) return null;
+      if (tenantIds.length === 0) return null;
       const abas: Aba[] = ["disciplinas", "projeto_aplicacao", "prova_substitutiva", "fechamento"];
       const results = await Promise.all(
         abas.map(async (a) => {
           const { count } = await supabase
             .from("calendario_linhas")
             .select("id", { count: "exact", head: true })
-            .eq("tenant_id", tenantId)
+            .in("tenant_id", tenantIds)
             .eq("aba", a);
           return [a, count ?? 0] as const;
         })
       );
       return Object.fromEntries(results) as Record<Aba, number>;
     },
-    enabled: !!tenantId,
+    enabled: tenantIds.length > 0,
   });
 
   const anos = useMemo(() => {
@@ -178,7 +204,7 @@ function CalendarioPage() {
       </Card>
     );
   }
-  if (!tenantId) {
+  if (tenantIds.length === 0) {
     return (
       <Card><CardContent className="pt-6 text-sm text-muted-foreground">{t("comum.escolha_produto")}</CardContent></Card>
     );
@@ -191,7 +217,40 @@ function CalendarioPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{t("calendario.titulo")}</h1>
           <p className="text-sm text-muted-foreground">{t("calendario.subtitulo")}</p>
         </div>
+        <div className="inline-flex overflow-hidden rounded-md border text-sm" role="tablist">
+          {(["tabela", "agenda"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={modo === m}
+              onClick={() => setModo(m)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 first:border-r ${
+                modo === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
+              }`}
+            >
+              {m === "tabela" ? <Table2 className="h-3.5 w-3.5" /> : <CalendarRange className="h-3.5 w-3.5" />}
+              {m === "tabela" ? t("agenda.modo_tabela") : t("agenda.modo_agenda")}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {modo === "agenda" ? (
+        <AgendaCalendario
+          tenantIds={tenantIds}
+          tenants={tenants}
+          mes={agendaMes}
+          dia={agendaDia}
+          abas={agendaAbas}
+          onMudar={(p) => {
+            if (p.mes !== undefined) setAgendaMes(p.mes);
+            if (p.dia !== undefined) setAgendaDia(p.dia);
+            if (p.abas !== undefined) setAgendaAbas(p.abas);
+          }}
+        />
+      ) : (
+      <>
 
       {/* Fase 12.22 — Cards KPI em barra compacta (antes ocupavam ~180px de
           altura com 4 cards grandes, comprometendo scroll em notebooks). Agora
@@ -281,6 +340,7 @@ function CalendarioPage() {
           <table className="min-w-max text-sm">
             <thead className="sticky top-0 z-20 bg-muted/95 text-left text-xs uppercase text-muted-foreground backdrop-blur">
               <tr>
+                {variosProdutos && <th className="whitespace-nowrap p-2">{t("produtos_filtro.coluna")}</th>}
                 {/* Fase 12.18 — Nenhuma coluna eh sticky-left. Bruna: "ao rolar
                     a barra pra direita o ANO fica fixo, precisamos que ele
                     acompanhe a rolagem". Todas as colunas rolam junto agora. */}
@@ -300,6 +360,9 @@ function CalendarioPage() {
                 const eventos = Array.isArray(l.comentarios) ? l.comentarios : [];
                 return (
                   <tr key={l.id} className="border-t hover:bg-muted/20">
+                    {variosProdutos && (
+                      <td className="whitespace-nowrap p-2 text-xs">{nomeDoProduto(tenants, l.tenant_id)}</td>
+                    )}
                     {colunas.map((c) => (
                       <td key={c} className="whitespace-nowrap p-2">
                         {formatarCelula(c, l.dados[c])}
@@ -324,6 +387,8 @@ function CalendarioPage() {
             </div>
           )}
         </div>
+      )}
+      </>
       )}
     </div>
   );

@@ -61,7 +61,7 @@ function SolicitacaoDetalhePage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { perfil, papel } = useTenant();
+  const { perfil, tenants } = useTenant();
   const { t, idioma } = useT();
   const STATUS_LABEL_LOCAL: Record<string, string> = {
     pendente: t("solicitacao_detalhe.status_pendente"),
@@ -102,6 +102,8 @@ function SolicitacaoDetalhePage() {
     },
   });
 
+  // Papel no produto DESTA solicitação (o filtro lateral pode ter vários).
+  const papel = tenants.find((m) => m.tenant_id === sol?.tenant_id)?.papel ?? null;
   const podeDecidir = !!perfil && (perfil.admin_global || ["owner", "aprovador"].includes(papel ?? "")) &&
                      sol && ["pendente", "em_revisao"].includes(sol.status);
 

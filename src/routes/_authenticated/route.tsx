@@ -15,7 +15,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FiltroProdutos } from "@/components/FiltroProdutos";
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, FileText, Package, ScrollText, LogOut, Users, Inbox, Wrench, BarChart3, Building2, Share2, Bell } from "lucide-react";
@@ -23,8 +23,8 @@ import { textoBadgeNovidades } from "@/lib/atualizacoes";
 import { useT } from "@/contexts/i18n";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { TenantContext, type Perfil, type PapelTenant, type Membro } from "@/contexts/tenant";
+import { useMemo, useState } from "react";
+import { TenantContext, papelMaisAlto, type Perfil, type PapelTenant, type Membro } from "@/contexts/tenant";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, XCircle } from "lucide-react";
 export { useTenant } from "@/contexts/tenant";
@@ -83,26 +83,41 @@ function AuthenticatedLayout() {
     enabled: perfil !== undefined,
   });
 
-  const [tenantId, setTenantId] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    return localStorage.getItem("tenantId");
-  });
-
-  useEffect(() => {
-    if (!tenantId && membros && membros.length > 0) {
-      const first = membros[0].tenant_id;
-      setTenantId(first);
-      localStorage.setItem("tenantId", first);
+  // Filtro de produtos (múltipla escolha). [] = todos os produtos do
+  // usuário. Substitui o antigo "tenantId" único do localStorage.
+  const [selecionadosBrutos, setSelecionadosBrutos] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    localStorage.removeItem("tenantId");
+    try {
+      const v = JSON.parse(localStorage.getItem("tenantIds") ?? "[]");
+      return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
     }
-  }, [tenantId, membros]);
+  });
+  const setSelecionados = (ids: string[]) => {
+    setSelecionadosBrutos(ids);
+    localStorage.setItem("tenantIds", JSON.stringify(ids));
+  };
 
-  const membroAtual = membros?.find((m) => m.tenant_id === tenantId) ?? null;
-  const papel = membroAtual?.papel ?? null;
+  const idsDoUsuario = useMemo(() => (membros ?? []).map((m) => m.tenant_id), [membros]);
+  // Descarta ids salvos que o usuário não tem mais.
+  const selecionados = useMemo(
+    () => (membros ? selecionadosBrutos.filter((id) => idsDoUsuario.includes(id)) : selecionadosBrutos),
+    [membros, selecionadosBrutos, idsDoUsuario],
+  );
+  const tenantIds = selecionados.length > 0 ? selecionados : idsDoUsuario;
+  const tenantId = tenantIds.length === 1 ? tenantIds[0] : null;
+
+  const papel = useMemo(
+    () => papelMaisAlto((membros ?? []).filter((m) => tenantIds.includes(m.tenant_id)).map((m) => m.papel)),
+    [membros, tenantIds],
+  );
 
   const handleSignOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    localStorage.removeItem("tenantId");
+    localStorage.removeItem("tenantIds");
     await supabase.auth.signOut();
     router.navigate({ to: "/auth", replace: true });
   };
@@ -118,7 +133,7 @@ function AuthenticatedLayout() {
   }
 
   return (
-    <TenantContext.Provider value={{ tenantId, tenants: membros ?? [], perfil: perfil ?? null, papel, loading: perfilLoading || membrosLoading }}>
+    <TenantContext.Provider value={{ tenantId, tenantIds, selecionados, setSelecionados, tenants: membros ?? [], perfil: perfil ?? null, papel, loading: perfilLoading || membrosLoading }}>
       <SidebarProvider>
         <div className="flex min-h-screen w-full">
           <Sidebar collapsible="icon">
@@ -139,25 +154,8 @@ function AuthenticatedLayout() {
                 </div>
               </div>
               {(membros?.length ?? 0) > 0 && (
-                <div className="px-2 pb-1">
-                  <Select
-                    value={tenantId ?? undefined}
-                    onValueChange={(v) => {
-                      setTenantId(v);
-                      localStorage.setItem("tenantId", v);
-                    }}
-                  >
-                    <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="Selecionar produto" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {membros?.map((m) => (
-                        <SelectItem key={m.tenant_id} value={m.tenant_id}>
-                          {m.tenants?.nome ?? m.tenant_id}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="px-2 pb-1 group-data-[collapsible=icon]:hidden">
+                  <FiltroProdutos />
                 </div>
               )}
             </SidebarHeader>

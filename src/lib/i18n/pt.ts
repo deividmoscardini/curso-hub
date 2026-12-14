@@ -125,6 +125,33 @@ export const pt = {
     proxima: "Próxima",
   },
 
+  produtos_filtro: {
+    titulo: "Produtos",
+    todos: "Todos os produtos",
+    n_produtos: "{n} produtos",
+    limpar: "Limpar",
+    dica: "Nenhum marcado = todos os produtos.",
+    escolha_um: "Escolha o produto",
+    escolha_um_desc: "Esta tela age sobre um produto por vez. Escolha qual:",
+    coluna: "Produto",
+  },
+
+  agenda: {
+    modo_tabela: "Tabela",
+    modo_agenda: "Agenda",
+    hoje: "Hoje",
+    mes_anterior: "Mês anterior",
+    proximo_mes: "Próximo mês",
+    n_eventos: "{n} eventos",
+    um_evento: "1 evento",
+    sem_eventos_dia: "Nenhum evento neste dia.",
+    escolha_dia: "Clique num dia para ver tudo o que acontece nele.",
+    todas_abas: "Todas as abas",
+    carregando: "Carregando agenda…",
+    turma: "Turma",
+    oferta: "Oferta",
+  },
+
   calendario: {
     titulo: "Calendário",
     aba_disciplinas: "Disciplinas",

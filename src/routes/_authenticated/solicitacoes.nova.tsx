@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/tenant";
+import { SeletorProdutoUnico } from "@/components/SeletorProdutoUnico";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,12 +43,23 @@ interface CursoRef { id: string; codigo: string; nome: string; }
 
 function NovaSolicitacaoPage() {
   const navigate = useNavigate();
-  const { tenantId } = useTenant();
+  const { tenantId: tenantDoFiltro, tenantIds } = useTenant();
   const { t } = useT();
   const [tipo, setTipo] = useState<TipoSolicitacao | null>(null);
+  // Com vários produtos no filtro, o produto da solicitação é escolhido aqui.
+  const [escolhido, setEscolhido] = useState<string | null>(null);
+  const tenantId = tenantDoFiltro ?? (escolhido && tenantIds.includes(escolhido) ? escolhido : null);
 
   if (!tenantId) {
-    return <Card><CardContent className="pt-6 text-sm text-muted-foreground">{t("comum.escolha_produto")}</CardContent></Card>;
+    if (tenantIds.length === 0) {
+      return <Card><CardContent className="pt-6 text-sm text-muted-foreground">{t("comum.escolha_produto")}</CardContent></Card>;
+    }
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("solicitacao_nova.titulo")}</h1>
+        <SeletorProdutoUnico valor={null} onChange={setEscolhido} />
+      </div>
+    );
   }
 
   return (

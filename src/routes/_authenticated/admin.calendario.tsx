@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/tenant";
+import { SeletorProdutoUnico } from "@/components/SeletorProdutoUnico";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
@@ -64,7 +65,10 @@ const ABA_LABEL: Record<Aba, string> = {
 };
 
 function AdminCalendarioPage() {
-  const { tenantId, perfil } = useTenant();
+  const { tenantId: tenantDoFiltro, tenantIds, perfil } = useTenant();
+  // Com vários produtos no filtro, o admin escolhe aqui qual editar.
+  const [escolhido, setEscolhido] = useState<string | null>(null);
+  const tenantId = tenantDoFiltro ?? (escolhido && tenantIds.includes(escolhido) ? escolhido : null);
   const { t } = useT();
   const qc = useQueryClient();
   const search = Route.useSearch();
@@ -134,24 +138,13 @@ function AdminCalendarioPage() {
     }
   }
 
-  if (!perfil?.admin_global) {
-    return (
-      <Card><CardContent className="pt-6 text-sm text-muted-foreground">
-        {t("comum.sem_permissao_admin")}
-      </CardContent></Card>
-    );
-  }
-  if (!tenantId) {
-    return <Card><CardContent className="pt-6 text-sm text-muted-foreground">{t("comum.escolha_produto")}</CardContent></Card>;
-  }
-
   const { data: linhas, isLoading } = useQuery({
     queryKey: ["admin-calendario", tenantId, aba],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("calendario_linhas")
         .select("id, tenant_id, aba, ano, ordem, chave_natural, dados, comentarios")
-        .eq("tenant_id", tenantId)
+        .eq("tenant_id", tenantId as string)
         .eq("aba", aba)
         // Fase 12.19 — ordenar por codigo do curso + sequencia de captacao.
         .order("ano", { ascending: true })
@@ -161,6 +154,7 @@ function AdminCalendarioPage() {
       if (error) throw error;
       return (data ?? []) as LinhaEditavel[];
     },
+    enabled: !!tenantId && !!perfil?.admin_global,
   });
 
   const filtradas = useMemo(() => {
@@ -194,6 +188,22 @@ function AdminCalendarioPage() {
     return JSON.stringify(v);
   }
 
+  // Guardas depois de todos os hooks: trocar de produto na tela não pode
+  // mudar a quantidade de hooks entre renders.
+  if (!perfil?.admin_global) {
+    return (
+      <Card><CardContent className="pt-6 text-sm text-muted-foreground">
+        {t("comum.sem_permissao_admin")}
+      </CardContent></Card>
+    );
+  }
+  if (!tenantId) {
+    if (tenantIds.length === 0) {
+      return <Card><CardContent className="pt-6 text-sm text-muted-foreground">{t("comum.escolha_produto")}</CardContent></Card>;
+    }
+    return <SeletorProdutoUnico valor={null} onChange={setEscolhido} />;
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
@@ -206,6 +216,9 @@ function AdminCalendarioPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("admin_calendario.titulo")}</h1>
           <p className="text-sm text-muted-foreground">{t("admin_calendario.subtitulo")}</p>
+          {!tenantDoFiltro && (
+            <div className="mt-2"><SeletorProdutoUnico compacto valor={tenantId} onChange={setEscolhido} /></div>
+          )}
         </div>
         <Button variant="outline" size="sm" onClick={() => setRecalcularAberto(true)}>
           <RefreshCcw className="mr-2 h-4 w-4" />{t("admin_calendario.recalcular_datas")}

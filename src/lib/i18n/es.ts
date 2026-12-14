@@ -127,6 +127,33 @@ export const es: Dicionario = {
     proxima: "Siguiente",
   },
 
+  produtos_filtro: {
+    titulo: "Productos",
+    todos: "Todos los productos",
+    n_produtos: "{n} productos",
+    limpar: "Limpiar",
+    dica: "Ninguno marcado = todos los productos.",
+    escolha_um: "Elige el producto",
+    escolha_um_desc: "Esta pantalla actúa sobre un producto a la vez. Elige cuál:",
+    coluna: "Producto",
+  },
+
+  agenda: {
+    modo_tabela: "Tabla",
+    modo_agenda: "Agenda",
+    hoje: "Hoy",
+    mes_anterior: "Mes anterior",
+    proximo_mes: "Mes siguiente",
+    n_eventos: "{n} eventos",
+    um_evento: "1 evento",
+    sem_eventos_dia: "Ningún evento en este día.",
+    escolha_dia: "Haz clic en un día para ver todo lo que ocurre en él.",
+    todas_abas: "Todas las pestañas",
+    carregando: "Cargando agenda…",
+    turma: "Grupo",
+    oferta: "Oferta",
+  },
+
   calendario: {
     titulo: "Calendario",
     aba_disciplinas: "Asignaturas",
